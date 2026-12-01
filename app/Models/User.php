@@ -12,6 +12,8 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
+
+//a classe user representa o Usuário que está presente no banco de dados
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -29,4 +31,21 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    // definindo um relacionamento um para um
+    // cada usuário pode ter um único perfil
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function curso()
+    {
+        return $this->belongsTo(Curso::class);
+    }
+
+    public function caronas()
+    {
+        return $this->belongsToMany(Caronas::class);
+    }
+    
 }
