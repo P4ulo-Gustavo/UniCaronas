@@ -701,12 +701,118 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Validação de Cadastro Institucional (RF01 & RN01)
+    // Alternar visibilidade de senha (Login e Cadastro)
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.togglePassword;
+            const input = document.getElementById(targetId);
+            if (!input) {
+                return;
+            }
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? 'Ocultar' : 'Mostrar';
+        });
+    });
+
+    function isInstitutionalEmail(email) {
+        return /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*(edu\.br|ufes\.br|uvv\.br|ucl\.br)$/i.test(email.trim());
+    }
+
+    // Login Institucional (RF01 & RN01 — interface pronta para integração SQL)
+    const formLogin = document.getElementById('form-login-institucional');
+    const loginEmailInput = document.getElementById('login-email');
+    const loginSenhaInput = document.getElementById('login-senha');
+    const loginEmailFeedback = document.getElementById('login-email-feedback');
+    const formRecuperarSenha = document.getElementById('form-recuperar-senha');
+
+    if (loginEmailInput && loginEmailFeedback) {
+        loginEmailInput.addEventListener('input', () => {
+            const val = loginEmailInput.value;
+            if (!val) {
+                loginEmailFeedback.textContent = 'Informe seu e-mail acadêmico (.edu.br ou .br institucional).';
+                loginEmailFeedback.className = 'mt-1.5 text-[11.5px] text-[#7a867f]';
+                return;
+            }
+            if (isInstitutionalEmail(val)) {
+                loginEmailFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido (RN01).';
+                loginEmailFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#1f5c42]';
+            } else {
+                loginEmailFeedback.textContent = 'Use um e-mail acadêmico institucional válido (RF01).';
+                loginEmailFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#b84221]';
+            }
+        });
+    }
+
+    if (formLogin) {
+        formLogin.addEventListener('submit', (event) => {
+            const emailVal = loginEmailInput?.value || '';
+            const senhaVal = loginSenhaInput?.value || '';
+
+            if (!isInstitutionalEmail(emailVal)) {
+                event.preventDefault();
+                showToast('E-mail institucional inválido (RF01)', 'Informe um e-mail acadêmico válido para acessar.', 'danger');
+                loginEmailInput?.focus();
+                return;
+            }
+            if (!senhaVal || senhaVal.length < 6) {
+                event.preventDefault();
+                showToast('Informe sua senha', 'Digite a senha cadastrada na sua conta.', 'warning');
+                loginSenhaInput?.focus();
+            }
+        });
+    }
+
+    if (formRecuperarSenha) {
+        formRecuperarSenha.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const recEmail = document.getElementById('recuperar-email')?.value || '';
+            if (!isInstitutionalEmail(recEmail)) {
+                showToast('E-mail não institucional', 'Informe um endereço acadêmico válido.', 'danger');
+                return;
+            }
+            closeAllModals();
+            showToast('Solicitação registrada!', `Se ${recEmail} estiver ativo, o link será enviado.`);
+        });
+    }
+
+    // Validação de Cadastro Institucional (RF01 & RN01 — pronto para INSERT SQL)
     const formCadastro = document.getElementById('form-cadastro-institucional');
     const emailInstInput = document.getElementById('cadastro-email-institucional');
     const emailInstFeedback = document.getElementById('email-institucional-feedback');
+    const instSelect = document.getElementById('cadastro-instituicao');
+    const cursoSelect = document.getElementById('cadastro-curso');
     const toggleCondutorFields = document.getElementById('cadastro-quero-conduzir');
     const condutorExtraBox = document.getElementById('cadastro-campos-condutor');
+
+    function syncCoursesByInstitution() {
+        if (!instSelect || !cursoSelect) {
+            return;
+        }
+        const selectedInst = instSelect.value;
+        let firstVisibleValue = null;
+
+        Array.from(cursoSelect.options).forEach((opt) => {
+            const matches = opt.dataset.instituicao === selectedInst;
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+            if (matches && firstVisibleValue === null) {
+                firstVisibleValue = opt.value;
+            }
+        });
+
+        const currentOpt = cursoSelect.selectedOptions[0];
+        if (!currentOpt || currentOpt.hidden) {
+            if (firstVisibleValue !== null) {
+                cursoSelect.value = firstVisibleValue;
+            }
+        }
+    }
+
+    if (instSelect && cursoSelect) {
+        syncCoursesByInstitution();
+        instSelect.addEventListener('change', syncCoursesByInstitution);
+    }
 
     if (toggleCondutorFields && condutorExtraBox) {
         toggleCondutorFields.addEventListener('change', () => {
@@ -714,15 +820,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function isInstitutionalEmail(email) {
-        return /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*edu\.br$/i.test(email.trim());
-    }
-
     if (emailInstInput && emailInstFeedback) {
         emailInstInput.addEventListener('input', () => {
             const val = emailInstInput.value;
             if (!val) {
-                emailInstFeedback.textContent = 'Utilize seu e-mail acadêmico terminado em .edu.br (ex.: @aluno.ifes.edu.br).';
+                emailInstFeedback.textContent = 'Utilize seu e-mail acadêmico (.edu.br ou domínio institucional).';
                 emailInstFeedback.className = 'mt-1.5 text-[11.5px] text-[#6e7b74]';
                 return;
             }
@@ -730,7 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 emailInstFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido (RN01 validada).';
                 emailInstFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#1f5c42]';
             } else {
-                emailInstFeedback.textContent = 'Apenas e-mails institucionais (.edu.br) são permitidos no UniCaronas (RF01).';
+                emailInstFeedback.textContent = 'Apenas e-mails institucionais são permitidos no UniCaronas (RF01).';
                 emailInstFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#b84221]';
             }
         });
@@ -738,17 +840,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (formCadastro) {
         formCadastro.addEventListener('submit', (event) => {
-            event.preventDefault();
+            const nomeVal = document.getElementById('cadastro-nome')?.value.trim() || '';
             const emailVal = emailInstInput?.value || '';
+            const senhaVal = document.getElementById('cadastro-senha')?.value || '';
+            const confirmarVal = document.getElementById('cadastro-confirmar-senha')?.value || '';
+            const cnhVal = document.getElementById('cadastro-cnh')?.value.trim() || '';
+
+            if (!nomeVal) {
+                event.preventDefault();
+                showToast('Informe seu nome completo', 'O campo nome é obrigatório na tabela usuario.', 'warning');
+                return;
+            }
             if (!isInstitutionalEmail(emailVal)) {
-                showToast('E-mail não institucional recusado (RF01)', 'Informe um endereço acadêmico válido (.edu.br).', 'danger');
+                event.preventDefault();
+                showToast('E-mail não institucional recusado (RF01)', 'Informe um endereço acadêmico válido.', 'danger');
                 emailInstInput?.focus();
                 return;
             }
-            showToast(
-                'Vínculo institucional validado!',
-                'Cadastro acadêmico salvo e pronto para integração ao banco relacional.'
-            );
+            if (senhaVal.length < 8) {
+                event.preventDefault();
+                showToast('Senha muito curta', 'Use pelo menos 8 caracteres para sua senha.', 'warning');
+                document.getElementById('cadastro-senha')?.focus();
+                return;
+            }
+            if (senhaVal !== confirmarVal) {
+                event.preventDefault();
+                showToast('As senhas não conferem', 'Digite a mesma senha nos dois campos.', 'danger');
+                document.getElementById('cadastro-confirmar-senha')?.focus();
+                return;
+            }
+            if (toggleCondutorFields?.checked && cnhVal.length < 11) {
+                event.preventDefault();
+                showToast('CNH incompleta (RF02)', 'Informe os 11 dígitos da CNH para atuar como condutor.', 'warning');
+                document.getElementById('cadastro-cnh')?.focus();
+            }
         });
     }
 });

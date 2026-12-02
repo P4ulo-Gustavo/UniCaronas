@@ -41,10 +41,9 @@
                         </span>
                     </div>
 
-                    <a href="{{ route('cadastro') }}"
-                       class="shrink-0 rounded-[11px] bg-[#edf2ef] px-3 py-1.5 text-[12.5px] font-bold text-[#153f2e] transition hover:bg-[#dfe8e2]">
-                        Editar
-                    </a>
+                    <span class="shrink-0 rounded-[11px] bg-[#edf2ef] px-3 py-1.5 text-[12px] font-bold text-[#153f2e]">
+                        Ativo
+                    </span>
                 </div>
             </section>
 
@@ -142,11 +141,18 @@
                     </div>
                 </dl>
 
-                <div class="mt-4 border-t border-[#eef2ef] pt-3.5">
-                    <a href="{{ route('cadastro') }}"
-                       class="flex h-[42px] w-full items-center justify-center rounded-[13px] border border-[#dce3df] text-[13px] font-bold text-[#153f2e] transition hover:bg-[#f4f7f5]">
-                        Acessar tela de Cadastro Institucional (RF01)
+                <div class="mt-4 grid grid-cols-1 gap-2.5 border-t border-[#eef2ef] pt-3.5 sm:grid-cols-2">
+                    <a href="{{ route('consultas') }}"
+                       class="flex h-[42px] w-full items-center justify-center rounded-[13px] bg-[#153f2e] text-[13px] font-bold text-[#d7ef8f] transition hover:bg-[#1b4d39]">
+                        Consultas SQL
                     </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="flex h-[42px] w-full items-center justify-center rounded-[13px] border border-[#f4c2af] bg-[#fff2ed] text-[13px] font-bold text-[#b84221] transition hover:bg-[#ffe8df]">
+                            Sair da conta
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

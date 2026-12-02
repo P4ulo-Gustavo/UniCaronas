@@ -1,7 +1,39 @@
 <?php
 
-test('tela inicial renderiza visao de passageiro condutor filtros e criar rota fixa conforme documento', function () {
-    $response = $this->get(route('home'));
+function sessaoUsuarioTeste(): array
+{
+    return [
+        'usuario_logado' => [
+            'id_usuario' => 1,
+            'nome' => 'Marcos Alves',
+            'email_institucional' => 'marcos.alves@aluno.ifes.edu.br',
+            'id_passageiro' => 1,
+            'id_motorista' => 1,
+        ],
+    ];
+}
+
+test('rotas privadas redirecionam para login quando usuario nao esta autenticado', function () {
+    $this->get(route('home'))->assertRedirect(route('login'));
+    $this->get(route('viagens'))->assertRedirect(route('login'));
+    $this->get(route('chat'))->assertRedirect(route('login'));
+    $this->get(route('perfil'))->assertRedirect(route('login'));
+    $this->get(route('consultas'))->assertRedirect(route('login'));
+});
+
+test('usuario autenticado redireciona de login e cadastro para tela inicial', function () {
+    $this->withSession(sessaoUsuarioTeste())
+        ->get(route('login'))
+        ->assertRedirect(route('home'));
+
+    $this->withSession(sessaoUsuarioTeste())
+        ->get(route('cadastro'))
+        ->assertRedirect(route('home'));
+});
+
+test('tela inicial renderiza visao de passageiro condutor filtros e criar rota fixa apos login', function () {
+    $response = $this->withSession(sessaoUsuarioTeste())
+        ->get(route('home'));
 
     $response->assertOk()
         ->assertSee('Olá, Marcos!')
@@ -20,8 +52,9 @@ test('tela inicial renderiza visao de passageiro condutor filtros e criar rota f
         ->assertSee('Publicar para o semestre');
 });
 
-test('tela inicial aceita parametro de modo condutor diretamente', function () {
-    $response = $this->get(route('home', ['modo' => 'condutor']));
+test('tela inicial aceita parametro de modo condutor diretamente quando autenticado', function () {
+    $response = $this->withSession(sessaoUsuarioTeste())
+        ->get(route('home', ['modo' => 'condutor']));
 
     $response->assertOk()
         ->assertSee('ROTA FIXA · SEMESTRE 2025.1')
@@ -29,7 +62,8 @@ test('tela inicial aceita parametro de modo condutor diretamente', function () {
 });
 
 test('tela minhas viagens renderiza viagem em andamento botao de seguranca e abas de historico', function () {
-    $response = $this->get(route('viagens'));
+    $response = $this->withSession(sessaoUsuarioTeste())
+        ->get(route('viagens'));
 
     $response->assertOk()
         ->assertSee('Minhas viagens')
@@ -44,7 +78,8 @@ test('tela minhas viagens renderiza viagem em andamento botao de seguranca e aba
 });
 
 test('tela de chat interno renderiza conversas individuais e em grupo da rota', function () {
-    $response = $this->get(route('chat'));
+    $response = $this->withSession(sessaoUsuarioTeste())
+        ->get(route('chat'));
 
     $response->assertOk()
         ->assertSee('Chat da carona')
@@ -53,8 +88,9 @@ test('tela de chat interno renderiza conversas individuais e em grupo da rota', 
         ->assertSee('Casa-Campus 07:30');
 });
 
-test('tela meu perfil renderiza estatisticas meus veiculos e cadastrar veiculo', function () {
-    $response = $this->get(route('perfil'));
+test('tela meu perfil renderiza estatisticas meus veiculos cadastrar veiculo e botao sair', function () {
+    $response = $this->withSession(sessaoUsuarioTeste())
+        ->get(route('perfil'));
 
     $response->assertOk()
         ->assertSee('Meu perfil')
@@ -66,15 +102,33 @@ test('tela meu perfil renderiza estatisticas meus veiculos e cadastrar veiculo',
         ->assertSee('Cadastrar veículo')
         ->assertSee('Chevrolet Onix')
         ->assertSee('Adicionar CRLV')
-        ->assertSee('Enviar para validação');
+        ->assertSee('Enviar para validação')
+        ->assertSee('Sair da conta');
 });
 
-test('tela de cadastro institucional exibe campos do modelo relacional e regra rn01', function () {
+test('tela de login renderiza formulario institucional e modal de redefinicao de senha', function () {
+    $response = $this->get(route('login'));
+
+    $response->assertOk()
+        ->assertSee('Bem-vindo de volta')
+        ->assertSee('Entrar no UniCaronas')
+        ->assertSee('E-MAIL INSTITUCIONAL')
+        ->assertSee('SENHA DE ACESSO')
+        ->assertSee('Esqueci minha senha')
+        ->assertSee('Redefinir senha')
+        ->assertSee('Criar conta');
+});
+
+test('tela de cadastro institucional exibe campos do modelo relacional senha e regra rn01', function () {
     $response = $this->get(route('cadastro'));
 
     $response->assertOk()
-        ->assertSee('Cadastro Institucional')
+        ->assertSee('Criar conta')
         ->assertSee('Exclusividade Acadêmica (RN01)')
         ->assertSee('IFES - Campus Serra')
-        ->assertSee('marcos.alves@aluno.ifes.edu.br');
+        ->assertSee('UCL - Faculdade do Centro Leste')
+        ->assertSee('CONFIRMAR SENHA')
+        ->assertSee('Também quero atuar como Condutor')
+        ->assertSee('NÚMERO DA CNH (11 DÍGITOS)')
+        ->assertSee('Criar conta institucional');
 });

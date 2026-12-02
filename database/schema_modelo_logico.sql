@@ -1,12 +1,12 @@
 -- ============================================================================
--- Script SQL de Criação do Esquema - UniCaronas
+-- Script SQL de Criação do Esquema - UniCaronas (MySQL 8+)
 -- Baseado fielmente na Figura 2 (Modelo Lógico do UniCaronas, pág. 25 do PDF)
 -- Padrão de nomenclatura: todas as tabelas e colunas em letras minúsculas
 -- ============================================================================
 
 -- 1. Tabela instituicao
 CREATE TABLE instituicao (
-    id_instituicao INT NOT NULL PRIMARY KEY,
+    id_instituicao INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     cnpj VARCHAR(14) NOT NULL UNIQUE,
     cod_inep VARCHAR(20),
@@ -25,7 +25,7 @@ CREATE TABLE instituicao (
 
 -- 2. Tabela curso
 CREATE TABLE curso (
-    id_curso INT NOT NULL PRIMARY KEY,
+    id_curso INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome_curso VARCHAR(100) NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     id_instituicao INT NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE curso (
 
 -- 3. Tabela usuario
 CREATE TABLE usuario (
-    id_usuario INT NOT NULL PRIMARY KEY,
+    id_usuario INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     idade INT NOT NULL,
     email_institucional VARCHAR(100) NOT NULL UNIQUE,
@@ -64,7 +64,7 @@ CREATE TABLE usuario (
 
 -- 4. Tabela passageiro (Especialização 1:1 de usuario)
 CREATE TABLE passageiro (
-    id_passageiro INT NOT NULL PRIMARY KEY,
+    id_passageiro INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL UNIQUE,
     CONSTRAINT fk_passageiro_usuario
         FOREIGN KEY (id_usuario)
@@ -75,7 +75,7 @@ CREATE TABLE passageiro (
 
 -- 5. Tabela motorista (Especialização 1:1 de usuario)
 CREATE TABLE motorista (
-    id_motorista INT NOT NULL PRIMARY KEY,
+    id_motorista INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     num_cnh VARCHAR(11) NOT NULL UNIQUE,
     id_usuario INT NOT NULL UNIQUE,
     CONSTRAINT fk_motorista_usuario
@@ -87,7 +87,7 @@ CREATE TABLE motorista (
 
 -- 6. Tabela veiculo
 CREATE TABLE veiculo (
-    id_carro INT NOT NULL PRIMARY KEY,
+    id_carro INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     fabricante VARCHAR(50) NOT NULL,
     modelo VARCHAR(50) NOT NULL,
     cor VARCHAR(30) NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE veiculo (
 -- Nota: id_contrato_individual é NULL inicialmente e recebe a FK via ALTER TABLE
 -- após a criação de contrato_individual para evitar dependência circular na criação.
 CREATE TABLE contrato_coletivo (
-    id_contrato INT NOT NULL PRIMARY KEY,
+    id_contrato INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     vagas_disponiveis INT NOT NULL,
     valor_total_estimado DECIMAL(10, 2) NOT NULL,
     origem VARCHAR(150) NOT NULL,
@@ -121,7 +121,7 @@ CREATE TABLE contrato_coletivo (
 
 -- 8. Tabela contrato_individual
 CREATE TABLE contrato_individual (
-    id_contrato_individual INT NOT NULL PRIMARY KEY,
+    id_contrato_individual INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     data_contratacao DATE NOT NULL,
     status VARCHAR(20) NOT NULL,
     valor DECIMAL(10, 2) NOT NULL,
@@ -150,7 +150,7 @@ ALTER TABLE contrato_coletivo
 
 -- 9. Tabela carona
 CREATE TABLE carona (
-    id_carona INT NOT NULL PRIMARY KEY,
+    id_carona INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     data DATE NOT NULL,
     realizado BOOLEAN NOT NULL DEFAULT FALSE,
     total_percorrido DECIMAL(8, 2) NOT NULL,

@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Motorista;
+use App\Models\Users;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class UniCaronasController extends Controller
 {
@@ -160,52 +164,166 @@ class UniCaronasController extends Controller
     }
 
     /**
-     * Renderiza a tela de Autenticação e Cadastro Institucional (RF01 e RN01).
+     * Executa e exibe as consultas SQL da aplicação diretamente do banco de dados.
      */
-    public function cadastro(): View
+    public function consultas(): View
     {
-        return view('pages.cadastro', [
+        $users = new Users;
+        $motorista = new Motorista;
+
+        $autenticacao = DB::select(
+            'SELECT u.id_usuario, u.nome, u.email_institucional, p.id_passageiro, m.id_motorista
+             FROM usuario u
+             INNER JOIN curso c ON c.id_curso = u.id_curso
+             INNER JOIN instituicao i ON i.id_instituicao = c.id_instituicao
+             LEFT JOIN passageiro p ON p.id_usuario = u.id_usuario
+             LEFT JOIN motorista m ON m.id_usuario = u.id_usuario
+             WHERE u.email_institucional = ? AND u.ativo = TRUE AND i.ativa = TRUE',
+            ['marcos.alves@aluno.ifes.edu.br']
+        );
+
+        $cursoAtivo = DB::select(
+            'SELECT c.id_curso, c.nome_curso, i.nome AS instituicao
+             FROM curso c
+             INNER JOIN instituicao i ON i.id_instituicao = c.id_instituicao
+             WHERE c.id_curso = ? AND c.ativo = TRUE AND i.ativa = TRUE',
+            [1]
+        );
+
+        $perfilUsuario = $users->lerPropriosDados(1);
+
+        $listaConsultas = [
+            [
+                'numero' => 1,
+                'titulo' => 'Consulta de autenticação do usuário',
+                'conceitos' => 'INNER JOIN · LEFT JOIN · WHERE',
+                'objetivo' => 'Valida o acesso de um usuário ativo e retorna seus IDs de passageiro e motorista para a sessão.',
+                'dados' => array_map(static fn (object $row): array => (array) $row, $autenticacao),
+            ],
+            [
+                'numero' => 2,
+                'titulo' => 'Verificação de curso e instituição ativos (RN01)',
+                'conceitos' => 'INNER JOIN · WHERE',
+                'objetivo' => 'Confirma antes do cadastro se o curso existe e se tanto o curso quanto a instituição estão ativos.',
+                'dados' => array_map(static fn (object $row): array => (array) $row, $cursoAtivo),
+            ],
+            [
+                'numero' => 3,
+                'titulo' => 'Caronas dadas pelo motorista (ID 1)',
+                'conceitos' => 'INNER JOIN · COUNT · ORDER BY DESC',
+                'objetivo' => 'Lista as caronas ofertadas por um motorista com o número de passageiros ativos, da mais recente à mais antiga.',
+                'dados' => $motorista->lerCaronasDadas(1),
+            ],
+            [
+                'numero' => 4,
+                'titulo' => 'Rotas de carona disponíveis para busca',
+                'conceitos' => 'INNER JOIN · LEFT JOIN · ORDER BY ASC',
+                'objetivo' => 'Mostra rotas com vagas disponíveis, motorista, instituição e veículo ordenadas pelo menor valor.',
+                'dados' => $users->lerCaronasBuscadas(),
+            ],
+            [
+                'numero' => 5,
+                'titulo' => 'Dados completos do perfil do usuário (ID 1)',
+                'conceitos' => 'INNER JOIN · LEFT JOIN',
+                'objetivo' => 'Retorna dados pessoais, curso, instituição e papéis (passageiro/motorista) sem expor a senha.',
+                'dados' => $perfilUsuario !== null ? [$perfilUsuario] : [],
+            ],
+            [
+                'numero' => 6,
+                'titulo' => 'Veículos cadastrados do motorista (ID 1)',
+                'conceitos' => 'INNER JOIN · ORDER BY DESC',
+                'objetivo' => 'Lista os veículos vinculados a um motorista específico ordenados do ano mais novo ao mais antigo.',
+                'dados' => $motorista->lerVeiculos(1),
+            ],
+            [
+                'numero' => 7,
+                'titulo' => 'Histórico de viagens contratadas pelo passageiro (Usuário 4)',
+                'conceitos' => 'INNER JOIN múltiplo · ORDER BY DESC',
+                'objetivo' => 'Mostra as caronas vinculadas ao contrato de um passageiro, motorista, status e valor pago.',
+                'dados' => $users->historicoViagensPassageiro(4),
+            ],
+            [
+                'numero' => 8,
+                'titulo' => 'Total de usuários, motoristas e passageiros por instituição',
+                'conceitos' => 'LEFT OUTER JOIN · GROUP BY · COUNT · ORDER BY',
+                'objetivo' => 'Agrupa por instituição e contabiliza quantos usuários, motoristas e passageiros pertencem a cada uma.',
+                'dados' => $users->totalUsuariosPorInstituicao(),
+            ],
+            [
+                'numero' => 9,
+                'titulo' => 'Resumo de caronas realizadas e quilometragem por motorista',
+                'conceitos' => 'INNER JOIN · GROUP BY · COUNT / SUM / AVG · ORDER BY DESC',
+                'objetivo' => 'Calcula quantas caronas cada motorista realizou, a soma total de km rodados e a média de km por viagem.',
+                'dados' => $motorista->resumoKmPorMotorista(),
+            ],
+            [
+                'numero' => 10,
+                'titulo' => 'Passageiros cadastrados sem contrato individual',
+                'conceitos' => 'INNER JOIN · LEFT OUTER JOIN (IS NULL) · ORDER BY ASC',
+                'objetivo' => 'Identifica passageiros cadastrados que ainda não contrataram nenhuma carona fixa no sistema.',
+                'dados' => $users->passageirosSemContrato(),
+            ],
+        ];
+
+        return view('pages.consultas', [
             'activeTab' => 'perfil',
             'usuario' => $this->dadosUsuarioLogado(),
-            'instituicoes' => $this->listarInstituicoes(),
+            'consultas' => $listaConsultas,
             'veiculos' => $this->listarVeiculosCondutor(),
             'notificacoes' => $this->listarNotificacoes(),
         ]);
     }
 
     /**
-     * Dados do usuário autenticado de demonstração (fiel aos protótipos do PDF).
+     * Carrega os dados do usuário autenticado a partir da sessão e do banco via SQL puro.
      *
      * @return array<string, mixed>
      */
     private function dadosUsuarioLogado(): array
     {
+        $sessao = session('usuario_logado', []);
+        $idUsuario = (int) ($sessao['id_usuario'] ?? 1);
+        $dadosBanco = null;
+
+        try {
+            $dadosBanco = (new Users)->lerPropriosDados($idUsuario);
+        } catch (Throwable) {
+            $dadosBanco = null;
+        }
+
+        $nome = (string) ($dadosBanco['nome'] ?? $sessao['nome'] ?? 'Marcos Alves');
+        $partes = preg_split('/\s+/', trim($nome)) ?: ['Marcos'];
+        $primeiroNome = $partes[0];
+        $iniciais = strtoupper(
+            mb_substr($partes[0], 0, 1).(isset($partes[1]) ? mb_substr($partes[1], 0, 1) : '')
+        );
+
         return [
-            'id_usuario' => 1,
-            'primeiro_nome' => 'Marcos',
-            'nome' => 'Marcos Alves',
-            'iniciais' => 'MA',
-            'idade' => 22,
-            'sexo' => 'M',
-            'email_institucional' => 'marcos.alves@aluno.ifes.edu.br',
-            'telefone' => '(27) 99812-4410',
-            'matricula' => '202310492',
-            'curso' => 'Design · 6º período',
-            'instituicao' => 'IFES - Campus Serra',
-            'ativo' => true,
-            'usuario_tipo' => 2,
-            'num_cnh' => '04512398760',
+            'id_usuario' => $idUsuario,
+            'primeiro_nome' => $primeiroNome,
+            'nome' => $nome,
+            'iniciais' => $iniciais,
+            'idade' => (int) ($dadosBanco['idade'] ?? 22),
+            'sexo' => (string) ($dadosBanco['sexo'] ?? 'M'),
+            'email_institucional' => (string) ($dadosBanco['email_institucional'] ?? $sessao['email_institucional'] ?? 'marcos.alves@aluno.ifes.edu.br'),
+            'telefone' => (string) ($dadosBanco['telefone'] ?? '(27) 99812-4410'),
+            'matricula' => (string) ($dadosBanco['matricula'] ?? '202310492'),
+            'curso' => (string) ($dadosBanco['nome_curso'] ?? 'Sistemas de Informação'),
+            'instituicao' => (string) ($dadosBanco['instituicao'] ?? 'IFES - Campus Serra'),
+            'ativo' => (bool) ($dadosBanco['ativo'] ?? true),
+            'usuario_tipo' => ! empty($dadosBanco['id_motorista'] ?? $sessao['id_motorista'] ?? null) ? 2 : 1,
+            'num_cnh' => (string) ($dadosBanco['num_cnh'] ?? 'Não cadastrada'),
             'avaliacao' => '4,9',
             'total_caronas' => 38,
             'sinalizacoes' => 0,
             'endereco' => [
-                'pais' => 'Brasil',
-                'uf' => 'ES',
-                'municipio' => 'Serra',
-                'bairro' => 'Laranjeiras',
-                'rua' => 'Residencial Alameda, Bloco B',
-                'num_residencia' => '204',
-                'cep' => '29165-010',
+                'pais' => (string) ($dadosBanco['pais'] ?? 'Brasil'),
+                'uf' => (string) ($dadosBanco['uf'] ?? 'ES'),
+                'municipio' => (string) ($dadosBanco['municipio'] ?? 'Serra'),
+                'bairro' => (string) ($dadosBanco['bairro'] ?? 'Laranjeiras'),
+                'rua' => (string) ($dadosBanco['rua'] ?? 'Residencial Alameda, Bloco B'),
+                'num_residencia' => (string) ($dadosBanco['num_residencia'] ?? '204'),
+                'cep' => (string) ($dadosBanco['cep'] ?? '29165010'),
             ],
         ];
     }
@@ -741,10 +859,9 @@ class UniCaronasController extends Controller
                 'municipio' => 'Serra - ES',
                 'ativa' => true,
                 'cursos' => [
-                    'Sistemas de Informação',
-                    'Engenharia Mecânica',
-                    'Engenharia de Controle e Automação',
-                    'Design',
+                    ['id_curso' => 1, 'nome_curso' => 'Sistemas de Informação'],
+                    ['id_curso' => 2, 'nome_curso' => 'Engenharia Mecânica'],
+                    ['id_curso' => 3, 'nome_curso' => 'Engenharia de Controle e Automação'],
                 ],
             ],
             [
@@ -754,23 +871,45 @@ class UniCaronasController extends Controller
                 'municipio' => 'Vitória - ES',
                 'ativa' => true,
                 'cursos' => [
-                    'Engenharia Civil',
-                    'Ciência da Computação',
-                    'Arquitetura e Urbanismo',
-                    'Direito',
+                    ['id_curso' => 4, 'nome_curso' => 'Engenharia Civil'],
+                    ['id_curso' => 5, 'nome_curso' => 'Ciência da Computação'],
+                    ['id_curso' => 6, 'nome_curso' => 'Arquitetura e Urbanismo'],
                 ],
             ],
             [
                 'id_instituicao' => 3,
-                'nome' => 'Centro Universitário UniCentro',
-                'dominio' => '@aluno.unicentro.edu.br',
+                'nome' => 'UVV - Universidade Vila Velha',
+                'dominio' => '@aluno.uvv.br',
+                'municipio' => 'Vila Velha - ES',
+                'ativa' => true,
+                'cursos' => [
+                    ['id_curso' => 7, 'nome_curso' => 'Direito'],
+                    ['id_curso' => 8, 'nome_curso' => 'Medicina Veterinária'],
+                    ['id_curso' => 9, 'nome_curso' => 'Administração'],
+                ],
+            ],
+            [
+                'id_instituicao' => 4,
+                'nome' => 'IFES - Campus Vitória',
+                'dominio' => '@aluno.ifes.edu.br',
+                'municipio' => 'Vitória - ES',
+                'ativa' => true,
+                'cursos' => [
+                    ['id_curso' => 10, 'nome_curso' => 'Engenharia Elétrica'],
+                    ['id_curso' => 11, 'nome_curso' => 'Engenharia Sanitária e Ambiental'],
+                    ['id_curso' => 12, 'nome_curso' => 'Matemática'],
+                ],
+            ],
+            [
+                'id_instituicao' => 5,
+                'nome' => 'UCL - Faculdade do Centro Leste',
+                'dominio' => '@aluno.ucl.br',
                 'municipio' => 'Serra - ES',
                 'ativa' => true,
                 'cursos' => [
-                    'Design',
-                    'Engenharia Civil',
-                    'Administração',
-                    'Biomedicina',
+                    ['id_curso' => 13, 'nome_curso' => 'Engenharia de Produção'],
+                    ['id_curso' => 14, 'nome_curso' => 'Sistemas de Informação'],
+                    ['id_curso' => 15, 'nome_curso' => 'Análise e Desenvolvimento de Sistemas'],
                 ],
             ],
         ];
