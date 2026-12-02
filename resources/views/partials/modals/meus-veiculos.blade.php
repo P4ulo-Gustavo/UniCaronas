@@ -30,7 +30,7 @@
             </span>
             <div>
                 <p id="contador-meus-veiculos" class="text-[13.5px] font-bold text-[#121d17]">
-                    {{ count($veiculos) ?: 1 }} de 3 veículos cadastrados
+                    {{ count($veiculos) }} de 3 veículos cadastrados
                 </p>
                 <p class="mt-0.5 text-[11.5px] text-[#7a867f]">
                     Você pode vincular até três veículos ao seu perfil.
@@ -91,8 +91,8 @@
                     </div>
                 </div>
             @empty
-                <div data-vehicle-item="1" class="rounded-[20px] border border-[#dce3df] bg-white p-3.5">
-                    <p class="text-[13px] text-[#7a867f]">Honda City · ABC-1D23 · Validado</p>
+                <div class="rounded-[20px] border border-[#dce3df] bg-white p-4 text-center">
+                    <p class="text-[13px] text-[#7a867f]">Nenhum veículo cadastrado para este usuário.</p>
                 </div>
             @endforelse
         </div>

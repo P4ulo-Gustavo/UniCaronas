@@ -273,54 +273,67 @@
         <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
             <div class="space-y-3.5 lg:col-span-5">
                 {{-- Card Verde Principal: Rota Fixa do Semestre --}}
-                <section class="uni-hero-driver p-[22px] text-white" aria-label="Rota fixa cadastrada pelo condutor">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-[15px] bg-[#d8ef93] text-[#153f2e]">
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14v-5l-2-5H7L5 12v5zm0 0v2m14-2v2M7.5 14.5h.01M16.5 14.5h.01M6 12h12" />
-                        </svg>
-                    </div>
-
-                    <p class="mt-5 text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">
-                        {{ $rotaCondutor['semestre'] }}
-                    </p>
-                    <h2 class="mt-1 text-[23px] leading-tight font-bold text-white">
-                        {{ $rotaCondutor['titulo'] }}
-                    </h2>
-                    <p id="condutor-origem-destino" class="mt-1.5 text-[13.5px] text-white/80">
-                        {{ $rotaCondutor['origem_curta'] }}
-                        <span class="mx-1.5 text-[#d8ef93]">→</span>
-                        {{ $rotaCondutor['destino_curto'] }}
-                    </p>
-
-                    <div class="my-4 border-t border-white/12"></div>
-
-                    {{-- Métricas: Recorrência | Vagas Fixas | Saída --}}
-                    <div class="grid grid-cols-3">
-                        <div class="border-r border-white/12 pr-3">
-                            <p class="text-[16px] font-bold text-white">{{ $rotaCondutor['recorrencia'] }}</p>
-                            <p class="mt-0.5 text-[11px] text-white/60">Recorrência</p>
+                @if($rotaCondutor)
+                    <section class="uni-hero-driver p-[22px] text-white" aria-label="Rota fixa cadastrada pelo condutor">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-[15px] bg-[#d8ef93] text-[#153f2e]">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14v-5l-2-5H7L5 12v5zm0 0v2m14-2v2M7.5 14.5h.01M16.5 14.5h.01M6 12h12" />
+                            </svg>
                         </div>
-                        <div class="border-r border-white/12 px-3">
-                            <p id="condutor-vagas-fixas" class="text-[16px] font-bold text-white">
-                                {{ $rotaCondutor['vagas_ocupadas'] }} / {{ $rotaCondutor['vagas_totais'] }}
-                            </p>
-                            <p class="mt-0.5 text-[11px] text-white/60">Vagas fixas</p>
-                        </div>
-                        <div class="pl-3">
-                            <p id="condutor-horario-saida" class="text-[16px] font-bold text-white">{{ $rotaCondutor['horario_saida'] }}</p>
-                            <p class="mt-0.5 text-[11px] text-white/60">Saída</p>
-                        </div>
-                    </div>
 
-                    <button type="button"
-                            data-open-modal="criar-rota"
-                            class="mt-5 flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[15px] bg-white text-[14px] font-bold text-[#153f2e] shadow-2xs transition hover:bg-[#f4f8f5]">
-                        <span>Gerenciar rota do semestre</span>
-                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
-                        </svg>
-                    </button>
-                </section>
+                        <p class="mt-5 text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">
+                            {{ $rotaCondutor['semestre'] }}
+                        </p>
+                        <h2 class="mt-1 text-[23px] leading-tight font-bold text-white">
+                            {{ $rotaCondutor['titulo'] }}
+                        </h2>
+                        <p id="condutor-origem-destino" class="mt-1.5 text-[13.5px] text-white/80">
+                            {{ $rotaCondutor['origem_curta'] }}
+                            <span class="mx-1.5 text-[#d8ef93]">→</span>
+                            {{ $rotaCondutor['destino_curto'] }}
+                        </p>
+
+                        <div class="my-4 border-t border-white/12"></div>
+
+                        {{-- Métricas: Recorrência | Vagas Fixas | Saída --}}
+                        <div class="grid grid-cols-3">
+                            <div class="border-r border-white/12 pr-3">
+                                <p class="text-[16px] font-bold text-white">{{ $rotaCondutor['recorrencia'] }}</p>
+                                <p class="mt-0.5 text-[11px] text-white/60">Recorrência</p>
+                            </div>
+                            <div class="border-r border-white/12 px-3">
+                                <p id="condutor-vagas-fixas" class="text-[16px] font-bold text-white">
+                                    {{ $rotaCondutor['vagas_ocupadas'] }} / {{ $rotaCondutor['vagas_totais'] }}
+                                </p>
+                                <p class="mt-0.5 text-[11px] text-white/60">Vagas fixas</p>
+                            </div>
+                            <div class="pl-3">
+                                <p id="condutor-horario-saida" class="text-[16px] font-bold text-white">{{ $rotaCondutor['horario_saida'] }}</p>
+                                <p class="mt-0.5 text-[11px] text-white/60">Saída</p>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                data-open-modal="criar-rota"
+                                class="mt-5 flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[15px] bg-white text-[14px] font-bold text-[#153f2e] shadow-2xs transition hover:bg-[#f4f8f5]">
+                            <span>Gerenciar rota do semestre</span>
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
+                            </svg>
+                        </button>
+                    </section>
+                @else
+                    <section class="uni-hero-driver p-[22px] text-white" aria-label="Sem rota fixa cadastrada">
+                        <p class="text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">PERFIL DE CONDUTOR</p>
+                        <h2 class="mt-1 text-[21px] leading-tight font-bold text-white">Nenhuma rota fixa publicada</h2>
+                        <p class="mt-2 text-[13px] text-white/80">Cadastre sua primeira rota para disponibilizar vagas aos colegas da sua instituição.</p>
+                        <button type="button"
+                                data-open-modal="criar-rota"
+                                class="mt-5 flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[15px] bg-white text-[14px] font-bold text-[#153f2e] shadow-2xs transition hover:bg-[#f4f8f5]">
+                            <span>Criar rota do semestre</span>
+                        </button>
+                    </section>
+                @endif
 
                 {{-- Atalho "Criar nova rota fixa" --}}
                 <button type="button"
@@ -349,7 +362,7 @@
                 </p>
 
                 <div class="mt-4 space-y-3.5">
-                    @foreach($solicitacoes as $solicitacao)
+                    @forelse($solicitacoes as $solicitacao)
                         <article data-request-card
                                  data-student-name="{{ $solicitacao['nome'] }}"
                                  class="uni-card p-[18px]">
@@ -389,7 +402,12 @@
                                 </button>
                             </div>
                         </article>
-                    @endforeach
+                    @empty
+                        <div class="uni-card p-5 text-center">
+                            <p class="text-[14px] font-bold text-[#121d17]">Nenhuma solicitação pendente</p>
+                            <p class="mt-1 text-[12.5px] text-[#7a867f]">Quando passageiros solicitarem vaga nas suas rotas, eles aparecerão aqui.</p>
+                        </div>
+                    @endforelse
                 </div>
             </section>
         </div>

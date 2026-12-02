@@ -22,7 +22,7 @@
         </div>
 
         <div class="mt-5 space-y-2.5">
-            @foreach($notificacoes as $notif)
+            @forelse($notificacoes as $notif)
                 <div class="rounded-[16px] border {{ $notif['nao_lida'] ? 'border-[#cfe3d4] bg-[#f3f9f4]' : 'border-[#e4eae6] bg-white' }} p-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[13.5px] font-bold text-[#121d17]">{{ $notif['titulo'] }}</p>
@@ -30,7 +30,11 @@
                     </div>
                     <p class="mt-1 text-[12px] leading-relaxed text-[#5a6860]">{{ $notif['descricao'] }}</p>
                 </div>
-            @endforeach
+            @empty
+                <div class="rounded-[16px] border border-[#e4eae6] bg-white p-4 text-center text-[13px] text-[#7a867f]">
+                    Nenhuma notificação pendente no momento.
+                </div>
+            @endforelse
         </div>
 
         <button type="button"

@@ -25,7 +25,7 @@
     <div class="mt-5 lg:grid lg:grid-cols-12 lg:gap-6">
         {{-- Coluna de Conversas (Individuais e Grupos da Rota - Entidade Chat) --}}
         <section id="chat-list-column" class="space-y-2.5 lg:col-span-5" aria-label="Lista de conversas">
-            @foreach($conversas as $conversa)
+            @forelse($conversas as $conversa)
                 @php
                     $ultimaMsg = collect($conversa['mensagens'])->last();
                     $selecionada = $conversa['id_chat'] === $chatAtivoId;
@@ -64,7 +64,12 @@
                         </div>
                     </div>
                 </button>
-            @endforeach
+            @empty
+                <div class="uni-card p-6 text-center">
+                    <p class="text-[14.5px] font-bold text-[#121d17]">Nenhuma conversa vinculada</p>
+                    <p class="mt-1 text-[12.5px] text-[#7a867f]">Os contatos aparecem aqui automaticamente quando houver contratos de carona no banco de dados.</p>
+                </div>
+            @endforelse
         </section>
 
         {{-- Janela de Mensagens Ativa (Entidade Mensagem: Texto e Localização) --}}

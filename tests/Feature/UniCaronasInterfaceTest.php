@@ -1,5 +1,81 @@
 <?php
 
+use App\Models\Motorista;
+use App\Models\Users;
+use Illuminate\Support\Facades\DB;
+
+beforeEach(function (): void {
+    $schemaPath = database_path('schema_modelo_logico.sql');
+    $schemaSql = (string) file_get_contents($schemaPath);
+    $schemaSql = (string) preg_replace('/SET FOREIGN_KEY_CHECKS\s*=\s*[01];/i', '', $schemaSql);
+    $schemaSql = str_replace('INT NOT NULL AUTO_INCREMENT PRIMARY KEY', 'INTEGER PRIMARY KEY AUTOINCREMENT', $schemaSql);
+    $schemaSql = (string) preg_replace('/ALTER TABLE contrato_coletivo[\s\S]*?ON UPDATE CASCADE;/', '', $schemaSql);
+
+    DB::statement('PRAGMA foreign_keys = ON');
+    DB::unprepared($schemaSql);
+
+    DB::insert(
+        "INSERT INTO instituicao (nome, cnpj, email, ativa, uf, municipio, cep)
+         VALUES ('IFES - Campus Serra', '10838653000106', 'contato@serra.ifes.edu.br', TRUE, 'ES', 'Serra', '29173087')"
+    );
+    DB::insert(
+        "INSERT INTO curso (nome_curso, ativo, id_instituicao)
+         VALUES ('Sistemas de Informação', TRUE, 1)"
+    );
+
+    $motorista = new Motorista;
+    $motorista->cadastro([
+        'nome' => 'Marcos Alves',
+        'idade' => 22,
+        'email_institucional' => 'marcos.alves@aluno.ifes.edu.br',
+        'senha' => '12345678',
+        'telefone' => '(27) 99812-4410',
+        'sexo' => 'M',
+        'matricula' => '202310492',
+        'uf' => 'ES',
+        'municipio' => 'Serra',
+        'bairro' => 'Laranjeiras',
+        'rua' => 'Residencial Alameda, Bloco B',
+        'num_residencia' => '204',
+        'cep' => '29165010',
+        'id_curso' => 1,
+        'eh_motorista' => true,
+        'num_cnh' => '04512398761',
+    ]);
+    $motorista->cadastrarVeiculo(1, [
+        'fabricante' => 'Honda',
+        'modelo' => 'City',
+        'cor' => 'Branco',
+        'placa' => 'ABC-1D23',
+        'ano' => 2021,
+    ]);
+    $motorista->disponibilizarCarona(1, [
+        'vagas_disponiveis' => 2,
+        'valor_total_estimado' => 26.00,
+        'origem' => 'Residencial Alameda, Laranjeiras',
+        'destino' => 'IFES - Campus Serra',
+        'data' => '2026-06-12',
+        'realizado' => false,
+        'total_percorrido' => 11.4,
+    ]);
+
+    $passageiro = new Users;
+    $idPass = $passageiro->cadastro([
+        'nome' => 'João Silva',
+        'idade' => 21,
+        'email_institucional' => 'joao.silva@aluno.ifes.edu.br',
+        'senha' => '12345678',
+        'telefone' => '(27) 99999-1234',
+        'sexo' => 'M',
+        'matricula' => '202412345',
+        'uf' => 'ES',
+        'municipio' => 'Serra',
+        'cep' => '29165010',
+        'id_curso' => 1,
+    ]);
+    $passageiro->criarPedidoCarona($idPass, 1, 6.50);
+});
+
 function sessaoUsuarioTeste(): array
 {
     return [
@@ -31,7 +107,7 @@ test('usuario autenticado redireciona de login e cadastro para tela inicial', fu
         ->assertRedirect(route('home'));
 });
 
-test('tela inicial renderiza visao de passageiro condutor filtros e criar rota fixa apos login', function () {
+test('tela inicial renderiza dados reais do banco para passageiro e condutor', function () {
     $response = $this->withSession(sessaoUsuarioTeste())
         ->get(route('home'));
 
@@ -41,15 +117,10 @@ test('tela inicial renderiza visao de passageiro condutor filtros e criar rota f
         ->assertSee('Condutor')
         ->assertSee('Qual é sua rotina?')
         ->assertSee('Residencial Alameda, Bloco B')
-        ->assertSee('Campus Central · UniCentro')
+        ->assertSee('IFES - Campus Serra')
         ->assertSee('Rotas para o semestre')
-        ->assertSee('Carlos Mendes')
-        ->assertSee('R$ 6,50')
-        ->assertSee('Mostrar 12 caronas')
         ->assertSee('Casa → Campus')
-        ->assertSee('Gerenciar rota do semestre')
-        ->assertSee('João Silva')
-        ->assertSee('Publicar para o semestre');
+        ->assertSee('João Silva');
 });
 
 test('tela inicial aceita parametro de modo condutor diretamente quando autenticado', function () {
@@ -57,11 +128,11 @@ test('tela inicial aceita parametro de modo condutor diretamente quando autentic
         ->get(route('home', ['modo' => 'condutor']));
 
     $response->assertOk()
-        ->assertSee('ROTA FIXA · SEMESTRE 2025.1')
+        ->assertSee('ROTA FIXA · CONTRATO #1')
         ->assertSee('Solicitações');
 });
 
-test('tela minhas viagens renderiza viagem em andamento botao de seguranca e abas de historico', function () {
+test('tela minhas viagens renderiza viagem real do banco botao de seguranca e abas de historico', function () {
     $response = $this->withSession(sessaoUsuarioTeste())
         ->get(route('viagens'));
 
@@ -70,39 +141,33 @@ test('tela minhas viagens renderiza viagem em andamento botao de seguranca e aba
         ->assertSee('Agendadas')
         ->assertSee('Realizadas')
         ->assertSee('Canceladas')
-        ->assertSee('EM ANDAMENTO')
-        ->assertSee('Chegada em 18 min')
-        ->assertSee('Honda City · Branco · ABC-1D23')
+        ->assertSee('IFES - Campus Serra')
         ->assertSee('Botão de Segurança')
         ->assertSee('Minha rotina semanal');
 });
 
-test('tela de chat interno renderiza conversas individuais e em grupo da rota', function () {
+test('tela de chat renderiza contatos reais vinculados aos contratos do banco', function () {
     $response = $this->withSession(sessaoUsuarioTeste())
         ->get(route('chat'));
 
     $response->assertOk()
         ->assertSee('Chat da carona')
-        ->assertSee('Carlos Mendes')
-        ->assertSee('Estou saindo agora, chego em 10 minutos')
-        ->assertSee('Casa-Campus 07:30');
+        ->assertSee('João Silva');
 });
 
-test('tela meu perfil renderiza estatisticas meus veiculos cadastrar veiculo e botao sair', function () {
+test('tela meu perfil renderiza dados reais do banco veiculo cadastrado e botao sair', function () {
     $response = $this->withSession(sessaoUsuarioTeste())
         ->get(route('perfil'));
 
     $response->assertOk()
         ->assertSee('Meu perfil')
         ->assertSee('Marcos Alves')
+        ->assertSee('Sistemas de Informação')
         ->assertSee('Vínculo institucional ativo')
         ->assertSee('Meus veículos')
+        ->assertSee('Honda City')
+        ->assertSee('ABC-1D23')
         ->assertSee('1 de 3 veículos cadastrados')
-        ->assertSee('Pronto para oferecer caronas')
-        ->assertSee('Cadastrar veículo')
-        ->assertSee('Chevrolet Onix')
-        ->assertSee('Adicionar CRLV')
-        ->assertSee('Enviar para validação')
         ->assertSee('Sair da conta');
 });
 
@@ -119,14 +184,14 @@ test('tela de login renderiza formulario institucional e modal de redefinicao de
         ->assertSee('Criar conta');
 });
 
-test('tela de cadastro institucional exibe campos do modelo relacional senha e regra rn01', function () {
+test('tela de cadastro institucional exibe instituicoes reais do banco senha e regra rn01', function () {
     $response = $this->get(route('cadastro'));
 
     $response->assertOk()
         ->assertSee('Criar conta')
         ->assertSee('Exclusividade Acadêmica (RN01)')
         ->assertSee('IFES - Campus Serra')
-        ->assertSee('UCL - Faculdade do Centro Leste')
+        ->assertSee('Sistemas de Informação')
         ->assertSee('CONFIRMAR SENHA')
         ->assertSee('Também quero atuar como Condutor')
         ->assertSee('NÚMERO DA CNH (11 DÍGITOS)')

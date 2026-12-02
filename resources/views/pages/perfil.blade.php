@@ -88,7 +88,13 @@
                 </span>
                 <span class="min-w-0 flex-1">
                     <span class="block text-[14.5px] font-bold text-[#121d17]">Meus veículos</span>
-                    <span class="mt-0.5 block truncate text-[12.5px] text-[#7a867f]">Honda City · ABC-1D23 · Validado e principal</span>
+                    <span class="mt-0.5 block truncate text-[12.5px] text-[#7a867f]">
+                        @if(count($veiculos) > 0)
+                            {{ $veiculos[0]['modelo'] }} · {{ $veiculos[0]['placa'] }} ({{ count($veiculos) }} cadastrado{{ count($veiculos) > 1 ? 's' : '' }})
+                        @else
+                            Nenhum veículo cadastrado no banco
+                        @endif
+                    </span>
                 </span>
                 <svg class="h-4.5 w-4.5 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
