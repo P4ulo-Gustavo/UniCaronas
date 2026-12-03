@@ -49,18 +49,6 @@
                     <span class="rounded-full bg-[#1f5c42] px-2 py-0.5 text-[11px] font-bold text-white">2</span>
                 </a>
 
-                <a href="{{ route('chat') }}"
-                   class="flex items-center justify-between rounded-2xl px-4 py-3 text-[14px] transition {{ ($activeTab ?? '') === 'chat' ? 'bg-[#e8f2e7] font-bold text-[#153f2e]' : 'font-medium text-[#6e7b74] hover:bg-[#f2f6f3] hover:text-[#121d17]' }}">
-                    <span class="flex items-center gap-3.5">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12c0 4.142-3.582 7.5-8 7.5-1.31 0-2.546-.296-3.636-.82L4 20l1.15-3.62C4.422 15.11 4 13.606 4 12c0-4.142 3.582-7.5 8-7.5s8 3.358 8 7.5z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12h.01M12 12h.01M15.5 12h.01" />
-                        </svg>
-                        <span>Chat</span>
-                    </span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-[#ff6b3d]"></span>
-                </a>
-
                 <a href="{{ route('perfil') }}"
                    class="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-[14px] transition {{ ($activeTab ?? '') === 'perfil' ? 'bg-[#e8f2e7] font-bold text-[#153f2e]' : 'font-medium text-[#6e7b74] hover:bg-[#f2f6f3] hover:text-[#121d17]' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -121,6 +109,29 @@
         {{-- Área Principal Responsiva --}}
         <div class="flex-1 lg:pl-[272px]">
             <main class="mx-auto w-full max-w-[460px] px-5 pt-5 pb-28 sm:max-w-[540px] lg:max-w-[1040px] lg:px-10 lg:pt-8 lg:pb-12">
+                @if(session('sucesso'))
+                    <div class="mb-4 rounded-2xl border border-[#c5e0cc] bg-[#e8f5ec] px-4 py-3 text-[13.5px] font-semibold text-[#153f2e]">
+                        {{ session('sucesso') }}
+                    </div>
+                @endif
+
+                @if(session('erro'))
+                    <div class="mb-4 rounded-2xl border border-[#f4c2af] bg-[#fff2ed] px-4 py-3 text-[13.5px] font-semibold text-[#8f2e14]">
+                        {{ session('erro') }}
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="mb-4 rounded-2xl border border-[#f4c2af] bg-[#fff2ed] px-4 py-3 text-[13px] text-[#8f2e14]">
+                        <p class="font-bold">Verifique os campos informados:</p>
+                        <ul class="mt-1 list-disc pl-5">
+                            @foreach($errors->all() as $erro)
+                                <li>{{ $erro }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
         </div>
@@ -128,7 +139,7 @@
 
     {{-- Barra de Navegação Inferior (Mobile — exatamente como nos protótipos do PDF) --}}
     <nav class="uni-bottom-nav lg:hidden" aria-label="Navegação inferior mobile">
-        <div class="mx-auto grid max-w-[460px] grid-cols-4 px-2 pt-2.5 pb-2.5">
+        <div class="mx-auto grid max-w-[460px] grid-cols-3 px-2 pt-2.5 pb-2.5">
             <a href="{{ route('home') }}"
                class="flex flex-col items-center justify-center gap-1 py-0.5 {{ ($activeTab ?? '') === 'inicio' ? 'text-[#153f2e]' : 'text-[#8b9690]' }}">
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ ($activeTab ?? '') === 'inicio' ? '2.25' : '1.75' }}">
@@ -144,18 +155,6 @@
                     <path stroke-linecap="round" d="M8.5 3.5v3m7-3v3M4 9.5h16" />
                 </svg>
                 <span class="text-[11px] {{ ($activeTab ?? '') === 'viagens' ? 'font-bold text-[#153f2e]' : 'font-medium text-[#8b9690]' }}">Viagens</span>
-            </a>
-
-            <a href="{{ route('chat') }}"
-               class="relative flex flex-col items-center justify-center gap-1 py-0.5 {{ ($activeTab ?? '') === 'chat' ? 'text-[#153f2e]' : 'text-[#8b9690]' }}">
-                <span class="relative inline-flex">
-                    <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ ($activeTab ?? '') === 'chat' ? '2.25' : '1.75' }}">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12c0 4.142-3.582 7.5-8 7.5-1.31 0-2.546-.296-3.636-.82L4 20l1.15-3.62C4.422 15.11 4 13.606 4 12c0-4.142 3.582-7.5 8-7.5s8 3.358 8 7.5z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.75 12h.01M12 12h.01M15.25 12h.01" />
-                    </svg>
-                    <span class="absolute -top-0.5 -right-2.5 h-1.5 w-1.5 rounded-full bg-[#ff6b3d]"></span>
-                </span>
-                <span class="text-[11px] {{ ($activeTab ?? '') === 'chat' ? 'font-bold text-[#153f2e]' : 'font-medium text-[#8b9690]' }}">Chat</span>
             </a>
 
             <a href="{{ route('perfil') }}"

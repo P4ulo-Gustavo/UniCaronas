@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Motorista;
 use App\Models\Users;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -40,6 +41,46 @@ class UniCaronasController extends Controller
     }
 
     /**
+     * Salva um novo contrato coletivo e carona no banco de dados (Motorista::disponibilizarCarona).
+     */
+    public function criarCarona(Request $request): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        if ($usuario['id_motorista'] === null) {
+            return redirect()
+                ->route('home', ['modo' => 'condutor'])
+                ->with('erro', 'Apenas usuários cadastrados como motorista (com CNH) podem publicar caronas.');
+        }
+
+        $dados = $request->validate([
+            'origem' => ['required', 'string', 'max:150'],
+            'destino' => ['required', 'string', 'max:150'],
+            'vagas_disponiveis' => ['required', 'integer', 'min:1', 'max:4'],
+            'valor_total_estimado' => ['required', 'numeric', 'min:0.01', 'max:99999.99'],
+            'data' => ['required', 'date'],
+            'total_percorrido' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
+        ]);
+
+        $resultado = (new Motorista)->disponibilizarCarona((int) $usuario['id_motorista'], [
+            'origem' => trim($dados['origem']),
+            'destino' => trim($dados['destino']),
+            'vagas_disponiveis' => (int) $dados['vagas_disponiveis'],
+            'valor_total_estimado' => (float) $dados['valor_total_estimado'],
+            'data' => $dados['data'],
+            'realizado' => false,
+            'total_percorrido' => (float) ($dados['total_percorrido'] ?? 0),
+        ]);
+
+        return redirect()
+            ->route('home', ['modo' => 'condutor'])
+            ->with(
+                'sucesso',
+                'Carona publicada com sucesso! Contrato coletivo #'.$resultado['id_contrato'].' salvo no banco de dados.'
+            );
+    }
+
+    /**
      * Renderiza a tela Minhas Viagens (Agendadas, Realizadas e Canceladas) com dados reais do banco.
      */
     public function viagens(): View
@@ -68,7 +109,6 @@ class UniCaronasController extends Controller
                     'destino' => $item['destino'],
                     'horario_chegada' => $item['data'],
                     'valor_pago' => 'R$ '.number_format((float) $item['valor'], 2, ',', '.'),
-                    'id_chat' => (int) $item['id_carona'],
                 ];
             } elseif ($item['realizado']) {
                 $viagensRealizadas[] = [
@@ -104,7 +144,6 @@ class UniCaronasController extends Controller
                         'destino' => $item['destino'],
                         'horario_chegada' => $item['data'],
                         'valor_pago' => 'R$ '.number_format((float) $item['valor_total_estimado'], 2, ',', '.'),
-                        'id_chat' => (int) $item['id_contrato'],
                     ];
                     break;
                 }
@@ -169,26 +208,6 @@ class UniCaronasController extends Controller
             'viagensCanceladas' => $viagensCanceladas,
             'veiculos' => $this->listarVeiculosCondutor($idMotorista),
             'notificacoes' => $this->listarNotificacoes($idUsuario, $idMotorista),
-        ]);
-    }
-
-    /**
-     * Renderiza a tela de Chat com os contatos reais vinculados às rotas do usuário.
-     */
-    public function chat(Request $request): View
-    {
-        $usuario = $this->dadosUsuarioLogado();
-        $conversas = $this->listarContatosDaRota($usuario['id_usuario'], $usuario['id_motorista']);
-        $primeiroId = count($conversas) > 0 ? $conversas[0]['id_chat'] : 0;
-        $chatAtivoId = (int) $request->query('conversa', (string) $primeiroId);
-
-        return view('pages.chat', [
-            'activeTab' => 'chat',
-            'usuario' => $usuario,
-            'conversas' => $conversas,
-            'chatAtivoId' => $chatAtivoId,
-            'veiculos' => $this->listarVeiculosCondutor($usuario['id_motorista']),
-            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario'], $usuario['id_motorista']),
         ]);
     }
 
@@ -564,75 +583,6 @@ class UniCaronasController extends Controller
         }
 
         return $veiculos;
-    }
-
-    /**
-     * Lista contatos reais de carona (motoristas ou passageiros dos contratos do usuário) via SQL.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function listarContatosDaRota(int $idUsuario, ?int $idMotorista): array
-    {
-        $conversas = [];
-
-        $comoPassageiro = DB::select(
-            'SELECT cc.id_contrato, cc.origem, cc.destino, ci.status, ci.data_contratacao,
-                    u_mot.nome AS contato
-             FROM contrato_individual ci
-             INNER JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-             INNER JOIN contrato_coletivo cc ON cc.id_contrato = ci.id_contrato
-             INNER JOIN motorista m ON m.id_motorista = cc.id_motorista
-             INNER JOIN usuario u_mot ON u_mot.id_usuario = m.id_usuario
-             WHERE p.id_usuario = ?',
-            [$idUsuario]
-        );
-
-        foreach ($comoPassageiro as $item) {
-            $conversas[] = [
-                'id_chat' => (int) $item->id_contrato,
-                'tipo' => 'Individual',
-                'nome' => $item->contato,
-                'subtitulo' => $item->origem.' → '.$item->destino.' · '.$item->status,
-                'iniciais' => $this->gerarIniciais($item->contato),
-                'avatar_bg' => '#d8e8f2',
-                'avatar_cor' => '#24506e',
-                'horario_ultima' => $item->data_contratacao,
-                'nao_lidas' => 0,
-                'online' => true,
-                'mensagens' => [],
-            ];
-        }
-
-        if ($idMotorista !== null) {
-            $comoMotorista = DB::select(
-                'SELECT ci.id_contrato_individual, cc.origem, cc.destino, ci.status, ci.data_contratacao,
-                        u_pas.nome AS contato
-                 FROM contrato_individual ci
-                 INNER JOIN contrato_coletivo cc ON cc.id_contrato = ci.id_contrato
-                 INNER JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-                 INNER JOIN usuario u_pas ON u_pas.id_usuario = p.id_usuario
-                 WHERE cc.id_motorista = ?',
-                [$idMotorista]
-            );
-
-            foreach ($comoMotorista as $item) {
-                $conversas[] = [
-                    'id_chat' => 1000 + (int) $item->id_contrato_individual,
-                    'tipo' => 'Individual',
-                    'nome' => $item->contato,
-                    'subtitulo' => $item->origem.' → '.$item->destino.' · '.$item->status,
-                    'iniciais' => $this->gerarIniciais($item->contato),
-                    'avatar_bg' => '#dbeddf',
-                    'avatar_cor' => '#1f5c42',
-                    'horario_ultima' => $item->data_contratacao,
-                    'nao_lidas' => 0,
-                    'online' => true,
-                    'mensagens' => [],
-                ];
-            }
-        }
-
-        return $conversas;
     }
 
     /**

@@ -62,7 +62,7 @@
         </div>
 
         <p class="mt-3 text-[13px] leading-relaxed text-white/80">
-            Entre com o e-mail institucional cadastrado para consultar suas caronas agendadas, abrir o chat ou ofertar novas vagas no semestre.
+            Entre com o e-mail institucional cadastrado para consultar suas caronas agendadas ou ofertar novas vagas no semestre.
         </p>
     </section>
 

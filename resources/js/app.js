@@ -385,9 +385,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (actionsRow) {
                     actionsRow.innerHTML = `
-                        <div class="flex w-full items-center justify-between rounded-xl bg-[#edf5e7] px-3.5 py-2.5 text-[13px] font-semibold text-[#1f5c42]">
+                        <div class="flex w-full items-center justify-center rounded-xl bg-[#edf5e7] px-3.5 py-2.5 text-[13px] font-semibold text-[#1f5c42]">
                             <span>✓ Vaga fixa confirmada para o semestre</span>
-                            <a href="/chat" class="underline font-bold">Abrir chat</a>
                         </div>
                     `;
                 }
@@ -415,40 +414,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const vagasFixasSelect = document.getElementById('criar-rota-vagas');
+    const valorTotalInput = document.getElementById('criar-rota-valor');
     const rateioTextoEl = document.getElementById('criar-rota-rateio-valor');
-    if (vagasFixasSelect && rateioTextoEl) {
-        vagasFixasSelect.addEventListener('change', () => {
-            const vagas = parseInt(vagasFixasSelect.value, 10) || 2;
-            const custoTotalEstimado = 26.0;
-            const porPessoa = (custoTotalEstimado / (vagas + 2)).toFixed(2).replace('.', ',');
-            rateioTextoEl.textContent = `R$ ${vagas === 2 ? '6,50' : porPessoa} por pessoa`;
-        });
+
+    function atualizarRateioCriarRota() {
+        if (!vagasFixasSelect || !rateioTextoEl) {
+            return;
+        }
+        const vagas = parseInt(vagasFixasSelect.value, 10) || 2;
+        const custoTotalEstimado = parseFloat(valorTotalInput?.value || '26') || 0;
+        const porPessoa = (custoTotalEstimado / (vagas + 1)).toFixed(2).replace('.', ',');
+        rateioTextoEl.textContent = `R$ ${porPessoa} por pessoa`;
     }
 
-    const btnPublicarRota = document.getElementById('btn-publicar-rota');
-    if (btnPublicarRota) {
-        btnPublicarRota.addEventListener('click', () => {
+    if (vagasFixasSelect && rateioTextoEl) {
+        vagasFixasSelect.addEventListener('change', atualizarRateioCriarRota);
+        if (valorTotalInput) {
+            valorTotalInput.addEventListener('input', atualizarRateioCriarRota);
+        }
+        atualizarRateioCriarRota();
+    }
+
+    const formCriarRota = document.getElementById('form-criar-rota');
+    if (formCriarRota) {
+        formCriarRota.addEventListener('submit', (event) => {
             const selectedDays = Array.from(document.querySelectorAll('[data-routine-day].is-selected'));
             if (!selectedDays.length) {
+                event.preventDefault();
                 showToast('Selecione ao menos um dia', 'Defina os dias da semana da sua rotina.', 'warning');
-                return;
             }
-
-            const origem = document.getElementById('criar-rota-origem')?.value || 'Residencial Alameda';
-            const destino = document.getElementById('criar-rota-destino')?.value || 'UniCentro';
-            const horario = document.getElementById('criar-rota-partida')?.value || '07:30';
-
-            const driverOriginDest = document.getElementById('condutor-origem-destino');
-            const driverSaida = document.getElementById('condutor-horario-saida');
-            if (driverOriginDest) {
-                driverOriginDest.innerHTML = `${origem} <span class="mx-1.5 text-[#d7ef8f]">→</span> ${destino}`;
-            }
-            if (driverSaida) {
-                driverSaida.textContent = horario;
-            }
-
-            closeAllModals();
-            showToast('Rota fixa publicada para o semestre!', `${origem} → ${destino} às ${horario}`);
         });
     }
 
@@ -598,108 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(`Avaliação de ${selectedStars} estrelas registrada!`, 'Obrigado por fortalecer a comunidade acadêmica UniCaronas.');
         });
     }
-
-    // Chat Interno em Tempo Real (RF06)
-    const chatThreads = document.querySelectorAll('[data-chat-select]');
-    const chatPanels = document.querySelectorAll('[data-chat-window]');
-    const chatMobileList = document.getElementById('chat-list-column');
-    const chatMobileDetail = document.getElementById('chat-detail-column');
-    const chatBackBtn = document.getElementById('btn-chat-voltar-mobile');
-
-    chatThreads.forEach((threadBtn) => {
-        threadBtn.addEventListener('click', () => {
-            const chatId = threadBtn.dataset.chatSelect;
-
-            chatThreads.forEach((b) => {
-                const active = b.dataset.chatSelect === chatId;
-                b.classList.toggle('bg-[#edf5e9]', active);
-                b.classList.toggle('border-[#b8d4c2]', active);
-            });
-
-            chatPanels.forEach((panel) => {
-                panel.classList.toggle('hidden', panel.dataset.chatWindow !== chatId);
-            });
-
-            const badge = threadBtn.querySelector('[data-unread-badge]');
-            if (badge) {
-                badge.classList.add('hidden');
-            }
-
-            if (window.innerWidth < 1024 && chatMobileList && chatMobileDetail) {
-                chatMobileList.classList.add('hidden');
-                chatMobileDetail.classList.remove('hidden');
-                chatMobileDetail.classList.add('flex');
-            }
-        });
-    });
-
-    if (chatBackBtn && chatMobileList && chatMobileDetail) {
-        chatBackBtn.addEventListener('click', () => {
-            chatMobileDetail.classList.add('hidden');
-            chatMobileDetail.classList.remove('flex');
-            chatMobileList.classList.remove('hidden');
-        });
-    }
-
-    document.querySelectorAll('[data-chat-form]').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const input = form.querySelector('input[name="mensagem"]');
-            const text = input?.value.trim();
-            if (!text) {
-                return;
-            }
-
-            const messagesBox = form.closest('[data-chat-window]')?.querySelector('[data-chat-messages]');
-            if (messagesBox) {
-                const now = new Date();
-                const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                const msgEl = document.createElement('div');
-                msgEl.className = 'flex justify-end';
-                msgEl.innerHTML = `
-                    <div class="max-w-[82%] rounded-2xl rounded-br-md bg-[#153f2e] px-4 py-2.5 text-white shadow-xs">
-                        <p class="text-[13.5px] leading-relaxed">${text.replace(/</g, '&lt;')}</p>
-                        <div class="mt-1 flex items-center justify-end gap-1 text-[10.5px] text-white/65">
-                            <span>${hhmm}</span>
-                            <span>· Enviada</span>
-                        </div>
-                    </div>
-                `;
-                messagesBox.appendChild(msgEl);
-                messagesBox.scrollTop = messagesBox.scrollHeight;
-            }
-
-            input.value = '';
-        });
-    });
-
-    document.querySelectorAll('[data-send-location]').forEach((locBtn) => {
-        locBtn.addEventListener('click', () => {
-            const windowEl = locBtn.closest('[data-chat-window]');
-            const messagesBox = windowEl?.querySelector('[data-chat-messages]');
-            if (!messagesBox) {
-                return;
-            }
-
-            const now = new Date();
-            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            const msgEl = document.createElement('div');
-            msgEl.className = 'flex justify-end';
-            msgEl.innerHTML = `
-                <div class="max-w-[82%] rounded-2xl rounded-br-md border border-[#cfe3d4] bg-[#eef5e7] px-4 py-2.5 text-[#153f2e]">
-                    <div class="flex items-center gap-2 text-[12px] font-bold">
-                        <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#ff6b3d]"></span>
-                        Localização em tempo real enviada
-                    </div>
-                    <p class="mt-0.5 text-[12.5px] text-[#355946]">Portão 2 · Ponto de Embarque Acadêmico</p>
-                    <div class="mt-1 text-right text-[10.5px] text-[#5e7865]">${hhmm} · Entregue</div>
-                </div>
-            `;
-            messagesBox.appendChild(msgEl);
-            messagesBox.scrollTop = messagesBox.scrollHeight;
-            showToast('Localização enviada no chat!');
-        });
-    });
 
     // Alternar visibilidade de senha (Login e Cadastro)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {

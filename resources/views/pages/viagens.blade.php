@@ -79,7 +79,7 @@
                     </span>
                 </div>
 
-                {{-- Dados do Motorista e Atalho de Chat --}}
+                {{-- Dados do Motorista --}}
                 <div class="p-[18px]">
                     <div class="flex items-center gap-3.5">
                         <div class="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[14px] text-[14.5px] font-semibold"
@@ -95,15 +95,6 @@
                                 {{ $viagemEmAndamento['veiculo_resumo'] }}
                             </p>
                         </div>
-
-                        <a href="{{ route('chat', ['conversa' => $viagemEmAndamento['id_chat']]) }}"
-                           aria-label="Abrir chat com motorista"
-                           class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#eaf4e8] text-[#1f5c42] transition hover:bg-[#dcecd9]">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12c0 4.142-3.582 7.5-8 7.5-1.31 0-2.546-.296-3.636-.82L4 20l1.15-3.62C4.422 15.11 4 13.606 4 12c0-4.142 3.582-7.5 8-7.5s8 3.358 8 7.5z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.75 12h.01M12 12h.01M15.25 12h.01" />
-                            </svg>
-                        </a>
                     </div>
 
                     <div class="my-4 border-t border-[#eef2ef]"></div>
