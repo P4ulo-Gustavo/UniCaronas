@@ -85,60 +85,6 @@ class Motorista extends Users
     }
 
     /**
-     * Consulta 9: Total de caronas realizadas, km total e média de km por motorista.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function resumoKmPorMotorista(): array
-    {
-        $sql = 'SELECT u.nome AS motorista,
-                       COUNT(ca.id_carona) AS total_caronas_realizadas,
-                       SUM(ca.total_percorrido) AS total_km,
-                       AVG(ca.total_percorrido) AS media_km
-                FROM motorista m
-                INNER JOIN usuario u ON u.id_usuario = m.id_usuario
-                INNER JOIN contrato_coletivo cc ON cc.id_motorista = m.id_motorista
-                INNER JOIN carona ca ON ca.id_contrato = cc.id_contrato
-                WHERE ca.realizado = TRUE
-                GROUP BY m.id_motorista, u.nome
-                ORDER BY total_km DESC';
-
-        $resultados = DB::select($sql);
-        $lista = [];
-
-        foreach ($resultados as $linha) {
-            $lista[] = (array) $linha;
-        }
-
-        return $lista;
-    }
-
-    /**
-     * Consulta 10: Quantidade de veículos cadastrados por motorista (incluindo quem tem 0).
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function quantidadeVeiculosPorMotorista(): array
-    {
-        $sql = 'SELECT u.nome AS motorista, m.num_cnh,
-                       COUNT(v.id_carro) AS total_veiculos
-                FROM motorista m
-                INNER JOIN usuario u ON u.id_usuario = m.id_usuario
-                LEFT JOIN veiculo v ON v.id_motorista = m.id_motorista
-                GROUP BY m.id_motorista, u.nome, m.num_cnh
-                ORDER BY total_veiculos DESC, u.nome ASC';
-
-        $resultados = DB::select($sql);
-        $lista = [];
-
-        foreach ($resultados as $linha) {
-            $lista[] = (array) $linha;
-        }
-
-        return $lista;
-    }
-
-    /**
      * Exclui um veículo pertencente ao motorista.
      */
     public function excluirVeiculo(int $idMotorista, int $idCarro): int
@@ -158,9 +104,8 @@ class Motorista extends Users
     public function disponibilizarCarona(int $idMotorista, array $dados): array
     {
         $sqlContrato = 'INSERT INTO contrato_coletivo (
-                            vagas_disponiveis, valor_total_estimado, origem, destino,
-                            id_motorista, id_contrato_individual
-                        ) VALUES (?, ?, ?, ?, ?, NULL)';
+                            vagas_disponiveis, valor_total_estimado, origem, destino, id_motorista
+                        ) VALUES (?, ?, ?, ?, ?)';
 
         DB::insert($sqlContrato, [
             $dados['vagas_disponiveis'],
@@ -188,5 +133,121 @@ class Motorista extends Users
             'id_contrato' => $idContrato,
             'id_carona' => $idCarona,
         ];
+    }
+
+    /**
+     * Lista todos os contratos coletivos lançados pelo motorista.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function lerContratosColetivos(int $idMotorista): array
+    {
+        $sql = "SELECT cc.id_contrato, cc.vagas_disponiveis, cc.valor_total_estimado,
+                       cc.origem, cc.destino,
+                       (
+                           SELECT COUNT(*)
+                           FROM contrato_individual ci
+                           WHERE ci.id_contrato = cc.id_contrato
+                             AND ci.status = 'Ativo'
+                       ) AS vagas_ocupadas,
+                       (
+                           SELECT ca.data
+                           FROM carona ca
+                           WHERE ca.id_contrato = cc.id_contrato
+                           ORDER BY ca.id_carona DESC
+                           LIMIT 1
+                       ) AS data_carona,
+                       (
+                           SELECT ca.total_percorrido
+                           FROM carona ca
+                           WHERE ca.id_contrato = cc.id_contrato
+                           ORDER BY ca.id_carona DESC
+                           LIMIT 1
+                       ) AS total_percorrido
+                FROM contrato_coletivo cc
+                WHERE cc.id_motorista = ?
+                ORDER BY cc.id_contrato DESC";
+
+        $resultados = DB::select($sql, [$idMotorista]);
+        $lista = [];
+
+        foreach ($resultados as $linha) {
+            $lista[] = (array) $linha;
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Atualiza os dados de um contrato coletivo pertencente ao motorista.
+     *
+     * @param  array<string, mixed>  $dados
+     */
+    public function atualizarContratoColetivo(int $idMotorista, int $idContrato, array $dados): bool
+    {
+        $contrato = DB::selectOne(
+            'SELECT id_contrato FROM contrato_coletivo WHERE id_contrato = ? AND id_motorista = ?',
+            [$idContrato, $idMotorista]
+        );
+
+        if ($contrato === null) {
+            return false;
+        }
+
+        $sql = 'UPDATE contrato_coletivo
+                SET origem = ?, destino = ?, vagas_disponiveis = ?, valor_total_estimado = ?
+                WHERE id_contrato = ? AND id_motorista = ?';
+
+        DB::update($sql, [
+            $dados['origem'],
+            $dados['destino'],
+            $dados['vagas_disponiveis'],
+            $dados['valor_total_estimado'],
+            $idContrato,
+            $idMotorista,
+        ]);
+
+        if (! empty($dados['data'])) {
+            $carona = DB::selectOne(
+                'SELECT id_carona FROM carona WHERE id_contrato = ? ORDER BY id_carona DESC LIMIT 1',
+                [$idContrato]
+            );
+
+            if ($carona !== null) {
+                DB::update(
+                    'UPDATE carona SET data = ?, total_percorrido = ? WHERE id_carona = ?',
+                    [
+                        $dados['data'],
+                        $dados['total_percorrido'] ?? 0,
+                        $carona->id_carona,
+                    ]
+                );
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Exclui um contrato coletivo do motorista e seus registros dependentes (ON DELETE RESTRICT).
+     */
+    public function excluirContratoColetivo(int $idMotorista, int $idContrato): int
+    {
+        $contrato = DB::selectOne(
+            'SELECT id_contrato FROM contrato_coletivo WHERE id_contrato = ? AND id_motorista = ?',
+            [$idContrato, $idMotorista]
+        );
+
+        if ($contrato === null) {
+            return 0;
+        }
+
+        DB::delete('DELETE FROM carona WHERE id_contrato = ?', [$idContrato]);
+        DB::delete('DELETE FROM contrato_individual WHERE id_contrato = ?', [$idContrato]);
+
+        return DB::delete(
+            'DELETE FROM contrato_coletivo WHERE id_contrato = ? AND id_motorista = ?',
+            [$idContrato, $idMotorista]
+        );
     }
 }

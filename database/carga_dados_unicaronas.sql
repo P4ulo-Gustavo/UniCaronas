@@ -7,7 +7,7 @@
 --   - 15 cursos (3 por instituição)
 --   - 50 usuários (exatamente 10 usuários por instituição)
 --   - 15 motoristas (3 motoristas a cada 10 usuários por instituição)
---   - 37 passageiros (35 exclusivos + 2 motoristas que também atuam como passageiros)
+--   - 50 passageiros (todos os 50 usuários podem atuar como passageiros - RF11)
 --   - 18 veículos (todos os 15 motoristas possuem veículo; 3 possuem 2 veículos)
 --   - 15 contratos coletivos (rotas semestrais ofertadas pelos motoristas)
 --   - 30 contratos individuais (vínculos de passageiros com as rotas)
@@ -132,9 +132,9 @@ INSERT INTO motorista (id_motorista, num_cnh, id_usuario) VALUES
 (14, '04512398774', 42),
 (15, '04512398775', 43);
 
--- 5. Carga da tabela passageiro (37 passageiros: 35 exclusivos + 2 motoristas com duplo papel RF11)
+-- 5. Carga da tabela passageiro (50 passageiros: todos os usuários podem atuar como passageiros - RF11)
 INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
--- Duplo papel (usuários 1 e 21 atuam também como passageiros)
+-- Duplo papel inicial (usuários 1 e 21)
 (1, 1),
 (2, 21),
 -- Passageiros da Instituição 1 (usuários 4 a 10)
@@ -176,7 +176,21 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (34, 47),
 (35, 48),
 (36, 49),
-(37, 50);
+(37, 50),
+-- Demais motoristas também habilitados como passageiros (RF11)
+(38, 2),
+(39, 3),
+(40, 11),
+(41, 12),
+(42, 13),
+(43, 22),
+(44, 23),
+(45, 31),
+(46, 32),
+(47, 33),
+(48, 41),
+(49, 42),
+(50, 43);
 
 -- 6. Carga da tabela veiculo (18 veículos vinculados aos 15 motoristas)
 INSERT INTO veiculo (id_carro, fabricante, modelo, cor, placa, ano, id_motorista) VALUES
@@ -200,27 +214,26 @@ INSERT INTO veiculo (id_carro, fabricante, modelo, cor, placa, ano, id_motorista
 (18, 'Toyota', 'Yaris', 'Prata', 'BNM-6P88', 2021, 10);
 
 -- 7. Carga da tabela contrato_coletivo (15 contratos coletivos, 1 por motorista)
--- id_contrato_individual começa como NULL e é atualizado após a carga de contrato_individual.
 INSERT INTO contrato_coletivo (
-    id_contrato, vagas_disponiveis, valor_total_estimado, origem, destino, id_motorista, id_contrato_individual
+    id_contrato, vagas_disponiveis, valor_total_estimado, origem, destino, id_motorista
 ) VALUES
-(1, 2, 26.00, 'Residencial Alameda, Laranjeiras', 'IFES - Campus Serra', 1, NULL),
-(2, 2, 22.00, 'Parque Residencial Laranjeiras', 'IFES - Campus Serra', 2, NULL),
-(3, 1, 24.00, 'Colina de Laranjeiras', 'IFES - Campus Serra', 3, NULL),
-(4, 2, 26.00, 'Jardim da Penha', 'UFES - Campus Goiabeiras', 4, NULL),
-(5, 2, 24.00, 'Jardim Camburi', 'UFES - Campus Goiabeiras', 5, NULL),
-(6, 2, 28.00, 'Mata da Praia', 'UFES - Campus Goiabeiras', 6, NULL),
-(7, 2, 20.00, 'Itapuã', 'UVV - Universidade Vila Velha', 7, NULL),
-(8, 2, 18.00, 'Praia da Costa', 'UVV - Universidade Vila Velha', 8, NULL),
-(9, 2, 22.00, 'Coqueiral de Itaparica', 'UVV - Universidade Vila Velha', 9, NULL),
-(10, 2, 24.00, 'Jucutuquara', 'IFES - Campus Vitória', 10, NULL),
-(11, 2, 25.00, 'Bento Ferreira', 'IFES - Campus Vitória', 11, NULL),
-(12, 2, 30.00, 'Campo Grande, Cariacica', 'IFES - Campus Vitória', 12, NULL),
-(13, 2, 23.00, 'Jardim Limoeiro', 'UCL - Faculdade do Centro Leste', 13, NULL),
-(14, 2, 24.00, 'Laranjeiras', 'UCL - Faculdade do Centro Leste', 14, NULL),
-(15, 2, 26.00, 'Jacaraípe', 'UCL - Faculdade do Centro Leste', 15, NULL);
+(1, 2, 26.00, 'Residencial Alameda, Laranjeiras', 'IFES - Campus Serra', 1),
+(2, 2, 22.00, 'Parque Residencial Laranjeiras', 'IFES - Campus Serra', 2),
+(3, 1, 24.00, 'Colina de Laranjeiras', 'IFES - Campus Serra', 3),
+(4, 2, 26.00, 'Jardim da Penha', 'UFES - Campus Goiabeiras', 4),
+(5, 2, 24.00, 'Jardim Camburi', 'UFES - Campus Goiabeiras', 5),
+(6, 2, 28.00, 'Mata da Praia', 'UFES - Campus Goiabeiras', 6),
+(7, 2, 20.00, 'Itapuã', 'UVV - Universidade Vila Velha', 7),
+(8, 2, 18.00, 'Praia da Costa', 'UVV - Universidade Vila Velha', 8),
+(9, 2, 22.00, 'Coqueiral de Itaparica', 'UVV - Universidade Vila Velha', 9),
+(10, 2, 24.00, 'Jucutuquara', 'IFES - Campus Vitória', 10),
+(11, 2, 25.00, 'Bento Ferreira', 'IFES - Campus Vitória', 11),
+(12, 2, 30.00, 'Campo Grande, Cariacica', 'IFES - Campus Vitória', 12),
+(13, 2, 23.00, 'Jardim Limoeiro', 'UCL - Faculdade do Centro Leste', 13),
+(14, 2, 24.00, 'Laranjeiras', 'UCL - Faculdade do Centro Leste', 14),
+(15, 2, 26.00, 'Jacaraípe', 'UCL - Faculdade do Centro Leste', 15);
 
--- 8. Carga da tabela contrato_individual (30 contratos individuais; id_passageiro é UNIQUE)
+-- 8. Carga da tabela contrato_individual (30 contratos individuais)
 INSERT INTO contrato_individual (
     id_contrato_individual, data_contratacao, status, valor, id_passageiro, id_contrato
 ) VALUES
@@ -254,23 +267,6 @@ INSERT INTO contrato_individual (
 (28, '2026-02-16', 'Ativo', 6.00, 34, 14),
 (29, '2026-02-17', 'Ativo', 6.50, 35, 15),
 (30, '2026-02-17', 'Ativo', 6.50, 36, 15);
-
--- Atualiza contrato_coletivo com a referência ao contrato_individual principal de cada rota
-UPDATE contrato_coletivo SET id_contrato_individual = 1 WHERE id_contrato = 1;
-UPDATE contrato_coletivo SET id_contrato_individual = 3 WHERE id_contrato = 2;
-UPDATE contrato_coletivo SET id_contrato_individual = 5 WHERE id_contrato = 3;
-UPDATE contrato_coletivo SET id_contrato_individual = 7 WHERE id_contrato = 4;
-UPDATE contrato_coletivo SET id_contrato_individual = 9 WHERE id_contrato = 5;
-UPDATE contrato_coletivo SET id_contrato_individual = 11 WHERE id_contrato = 6;
-UPDATE contrato_coletivo SET id_contrato_individual = 13 WHERE id_contrato = 7;
-UPDATE contrato_coletivo SET id_contrato_individual = 15 WHERE id_contrato = 8;
-UPDATE contrato_coletivo SET id_contrato_individual = 17 WHERE id_contrato = 9;
-UPDATE contrato_coletivo SET id_contrato_individual = 19 WHERE id_contrato = 10;
-UPDATE contrato_coletivo SET id_contrato_individual = 21 WHERE id_contrato = 11;
-UPDATE contrato_coletivo SET id_contrato_individual = 23 WHERE id_contrato = 12;
-UPDATE contrato_coletivo SET id_contrato_individual = 25 WHERE id_contrato = 13;
-UPDATE contrato_coletivo SET id_contrato_individual = 27 WHERE id_contrato = 14;
-UPDATE contrato_coletivo SET id_contrato_individual = 29 WHERE id_contrato = 15;
 
 -- 9. Carga da tabela carona (30 caronas: 20 realizadas e 10 agendadas)
 INSERT INTO carona (id_carona, data, realizado, total_percorrido, id_contrato) VALUES

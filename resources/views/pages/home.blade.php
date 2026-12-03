@@ -50,97 +50,111 @@
         <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
             {{-- Card Verde Escuro: "Qual é sua rotina?" --}}
             <section class="uni-hero-passenger p-5 text-white lg:sticky lg:top-8 lg:col-span-5" aria-label="Pesquisa de rotina">
-                <div class="flex items-center gap-3.5">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#285844] text-[#d7ef8f]">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="6.5" cy="6.5" r="2" />
-                            <circle cx="17.5" cy="17.5" r="2" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6.5h4.5a3 3 0 010 6h-2a3 3 0 000 6h4.5" />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">
-                            ENCONTRE SUA ROTA FIXA
-                        </p>
-                        <h2 class="mt-0.5 text-[19px] leading-snug font-bold text-white">
-                            Qual é sua rotina?
-                        </h2>
-                    </div>
-                </div>
+                <form id="form-busca-caronas"
+                      method="GET"
+                      action="{{ route('home') }}"
+                      data-busca-ativa="{{ $filtrosBusca['ativo'] ? '1' : '0' }}">
+                    <input id="input-rotina-genero"
+                           type="hidden"
+                           name="genero"
+                           value="{{ $filtrosBusca['genero'] }}" />
 
-                {{-- Origem e Destino com Linha Tracejada --}}
-                <div class="mt-5 flex items-stretch gap-3.5 pl-1">
-                    <div class="flex flex-col items-center py-1.5">
-                        <span class="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full bg-[#d7ef8f]">
-                            <span class="h-[5px] w-[5px] rounded-full bg-[#153f2e]"></span>
-                        </span>
-                        <span class="my-1.5 w-px flex-1 border-l-[1.5px] border-dashed border-white/25"></span>
-                        <span class="h-[11px] w-[11px] shrink-0 rounded-full bg-[#ff8a5c]"></span>
-                    </div>
-
-                    <div class="min-w-0 flex-1 space-y-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#285844] text-[#d7ef8f]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="6.5" cy="6.5" r="2" />
+                                <circle cx="17.5" cy="17.5" r="2" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6.5h4.5a3 3 0 010 6h-2a3 3 0 000 6h4.5" />
+                            </svg>
+                        </div>
                         <div>
-                            <label for="input-rotina-origem" class="block text-[10px] font-semibold tracking-[0.07em] uppercase text-white/55">
-                                SAINDO DE
-                            </label>
-                            <input id="input-rotina-origem"
-                                   type="text"
-                                   value="{{ $rotinaBusca['origem'] }}"
-                                   class="mt-0.5 w-full truncate bg-transparent text-[15px] font-semibold text-white placeholder-white/50 focus:outline-none" />
-                        </div>
-
-                        <div>
-                            <label for="input-rotina-destino" class="block text-[10px] font-semibold tracking-[0.07em] uppercase text-white/55">
-                                INDO PARA
-                            </label>
-                            <input id="input-rotina-destino"
-                                   type="text"
-                                   value="{{ $rotinaBusca['destino'] }}"
-                                   class="mt-0.5 w-full truncate bg-transparent text-[15px] font-semibold text-white placeholder-white/50 focus:outline-none" />
+                            <p class="text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">
+                                ENCONTRE SUA ROTA FIXA
+                            </p>
+                            <h2 class="mt-0.5 text-[19px] leading-snug font-bold text-white">
+                                Qual é sua rotina?
+                            </h2>
                         </div>
                     </div>
-                </div>
 
-                <div class="my-4 border-t border-white/10"></div>
-
-                {{-- Barra de Ações do Card (Dias/Horário, Filtros e Busca) --}}
-                <div class="flex items-center gap-2.5">
-                    <button type="button"
-                            data-open-modal="filtros"
-                            class="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[#285442] px-3.5 py-2.5 text-left transition hover:bg-[#2f614d]">
-                        <svg class="h-[18px] w-[18px] shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
-                            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-                            <path stroke-linecap="round" d="M8 3.5v3m8-3v3M3.5 9.5h17" />
-                        </svg>
-                        <div class="min-w-0">
-                            <span class="block text-[9px] font-semibold tracking-[0.07em] uppercase text-white/60">DIAS E HORÁRIO</span>
-                            <span class="block truncate text-[13px] font-semibold text-white">{{ $rotinaBusca['dias_horario'] }}</span>
+                    {{-- Origem e Destino com Linha Tracejada --}}
+                    <div class="mt-5 flex items-stretch gap-3.5 pl-1">
+                        <div class="flex flex-col items-center py-1.5">
+                            <span class="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full bg-[#d7ef8f]">
+                                <span class="h-[5px] w-[5px] rounded-full bg-[#153f2e]"></span>
+                            </span>
+                            <span class="my-1.5 w-px flex-1 border-l-[1.5px] border-dashed border-white/25"></span>
+                            <span class="h-[11px] w-[11px] shrink-0 rounded-full bg-[#ff8a5c]"></span>
                         </div>
-                    </button>
 
-                    <button type="button"
-                            data-open-modal="filtros"
-                            class="relative flex h-[46px] shrink-0 items-center gap-2 rounded-[14px] bg-[#285442] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#2f614d]">
-                        <svg class="h-4 w-4 text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                            <path stroke-linecap="round" d="M4 7h10M18 7h2M4 12h4m4 0h8M4 17h12m4 0h0" />
-                            <circle cx="16" cy="7" r="2" />
-                            <circle cx="10" cy="12" r="2" />
-                            <circle cx="18" cy="17" r="2" />
-                        </svg>
-                        <span>Filtros</span>
-                        <span id="filtros-active-indicator" class="hidden h-2 w-2 rounded-full bg-[#d7ef8f]"></span>
-                    </button>
+                        <div class="min-w-0 flex-1 space-y-4">
+                            <div>
+                                <label for="input-rotina-origem" class="block text-[10px] font-semibold tracking-[0.07em] uppercase text-white/55">
+                                    SAINDO DE
+                                </label>
+                                <input id="input-rotina-origem"
+                                       name="origem"
+                                       type="text"
+                                       value="{{ $filtrosBusca['origem'] }}"
+                                       placeholder="{{ $rotinaBusca['origem'] }}"
+                                       class="mt-0.5 w-full truncate bg-transparent text-[15px] font-semibold text-white placeholder-white/60 focus:outline-none" />
+                            </div>
 
-                    <button id="btn-hero-buscar"
-                            type="button"
-                            aria-label="Buscar caronas compatíveis"
-                            class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#d7ef8f] text-[#153f2e] shadow-xs transition hover:brightness-95 active:scale-95">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="11" cy="11" r="6.5" />
-                            <path stroke-linecap="round" d="M16 16l4.2 4.2" />
-                        </svg>
-                    </button>
-                </div>
+                            <div>
+                                <label for="input-rotina-destino" class="block text-[10px] font-semibold tracking-[0.07em] uppercase text-white/55">
+                                    INDO PARA
+                                </label>
+                                <input id="input-rotina-destino"
+                                       name="destino"
+                                       type="text"
+                                       value="{{ $filtrosBusca['destino'] }}"
+                                       placeholder="{{ $rotinaBusca['destino'] }}"
+                                       class="mt-0.5 w-full truncate bg-transparent text-[15px] font-semibold text-white placeholder-white/60 focus:outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-4 border-t border-white/10"></div>
+
+                    {{-- Barra de Ações do Card (Dias/Horário, Filtros e Busca) --}}
+                    <div class="flex items-center gap-2.5">
+                        <button type="button"
+                                data-open-modal="filtros"
+                                class="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[#285442] px-3.5 py-2.5 text-left transition hover:bg-[#2f614d]">
+                            <svg class="h-[18px] w-[18px] shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+                                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+                                <path stroke-linecap="round" d="M8 3.5v3m8-3v3M3.5 9.5h17" />
+                            </svg>
+                            <div class="min-w-0">
+                                <span class="block text-[9px] font-semibold tracking-[0.07em] uppercase text-white/60">DIAS E HORÁRIO</span>
+                                <span class="block truncate text-[13px] font-semibold text-white">{{ $rotinaBusca['dias_horario'] }}</span>
+                            </div>
+                        </button>
+
+                        <button type="button"
+                                data-open-modal="filtros"
+                                class="relative flex h-[46px] shrink-0 items-center gap-2 rounded-[14px] bg-[#285442] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#2f614d]">
+                            <svg class="h-4 w-4 text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                <path stroke-linecap="round" d="M4 7h10M18 7h2M4 12h4m4 0h8M4 17h12m4 0h0" />
+                                <circle cx="16" cy="7" r="2" />
+                                <circle cx="10" cy="12" r="2" />
+                                <circle cx="18" cy="17" r="2" />
+                            </svg>
+                            <span>Filtros</span>
+                            <span id="filtros-active-indicator" class="{{ $filtrosBusca['genero'] !== 'Sem preferência' ? '' : 'hidden' }} h-2 w-2 rounded-full bg-[#d7ef8f]"></span>
+                        </button>
+
+                        <button id="btn-hero-buscar"
+                                type="submit"
+                                aria-label="Buscar caronas compatíveis"
+                                class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#d7ef8f] text-[#153f2e] shadow-xs transition hover:brightness-95 active:scale-95">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="11" cy="11" r="6.5" />
+                                <path stroke-linecap="round" d="M16 16l4.2 4.2" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
             </section>
 
             {{-- Lista "Rotas para o semestre" --}}
@@ -151,15 +165,26 @@
                             Rotas para o semestre
                         </h2>
                         <p class="mt-0.5 text-[13px] text-[#7a867f]">
-                            Rotinas compatíveis com a sua
+                            @if($filtrosBusca['ativo'])
+                                {{ count($caronas) }} {{ count($caronas) === 1 ? 'rota encontrada' : 'rotas encontradas' }} para sua busca
+                            @else
+                                Rotinas compatíveis com a sua
+                            @endif
                         </p>
                     </div>
 
-                    <button id="btn-ver-todas-rotas"
-                            type="button"
-                            class="pb-0.5 text-[13px] font-bold text-[#1f5c42] transition hover:underline">
-                        Ver todas
-                    </button>
+                    @if($filtrosBusca['ativo'])
+                        <a href="{{ route('home') }}"
+                           class="pb-0.5 text-[13px] font-bold text-[#1f5c42] transition hover:underline">
+                            Limpar busca
+                        </a>
+                    @else
+                        <button id="btn-ver-todas-rotas"
+                                type="button"
+                                class="pb-0.5 text-[13px] font-bold text-[#1f5c42] transition hover:underline">
+                            Ver todas
+                        </button>
+                    @endif
                 </div>
 
                 <div class="mt-4 space-y-3.5">
@@ -254,12 +279,19 @@
                         </article>
                     @endforeach
 
-                    <div id="rotas-empty-state" class="uni-card hidden p-6 text-center">
+                    <div id="rotas-empty-state" class="uni-card {{ count($caronas) > 0 ? 'hidden' : '' }} p-6 text-center">
                         <p class="text-[15px] font-bold text-[#121d17]">Nenhuma rota encontrada com esses filtros</p>
-                        <p class="mt-1 text-[13px] text-[#7a867f]">Ajuste o intervalo de horário, gênero ou avaliação mínima.</p>
-                        <button type="button" data-open-modal="filtros" class="mt-3 rounded-xl bg-[#e8f2e7] px-4 py-2 text-[13px] font-bold text-[#153f2e]">
-                            Editar filtros
-                        </button>
+                        <p class="mt-1 text-[13px] text-[#7a867f]">Tente ajustar a origem, o destino ou o gênero do condutor.</p>
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                            @if($filtrosBusca['ativo'])
+                                <a href="{{ route('home') }}" class="rounded-xl bg-[#225e43] px-4 py-2 text-[13px] font-bold text-white">
+                                    Limpar busca
+                                </a>
+                            @endif
+                            <button type="button" data-open-modal="filtros" class="rounded-xl bg-[#e8f2e7] px-4 py-2 text-[13px] font-bold text-[#153f2e]">
+                                Editar filtros
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -314,9 +346,17 @@
                         </div>
 
                         <button type="button"
-                                data-open-modal="criar-rota"
+                                data-edit-contrato
+                                data-contrato-id="{{ $rotaCondutor['id_contrato'] }}"
+                                data-action="{{ route('caronas.atualizar', $rotaCondutor['id_contrato']) }}"
+                                data-origem="{{ $rotaCondutor['origem_curta'] }}"
+                                data-destino="{{ $rotaCondutor['destino_curto'] }}"
+                                data-vagas="{{ $rotaCondutor['vagas_disponiveis'] }}"
+                                data-valor="{{ $rotaCondutor['valor_total_estimado'] }}"
+                                data-data="{{ $rotaCondutor['data_carona'] }}"
+                                data-km="{{ $rotaCondutor['total_percorrido'] }}"
                                 class="mt-5 flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[15px] bg-white text-[14px] font-bold text-[#153f2e] shadow-2xs transition hover:bg-[#f4f8f5]">
-                            <span>Gerenciar rota do semestre</span>
+                            <span>Editar rota principal</span>
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
                             </svg>
@@ -346,12 +386,70 @@
                     </span>
                     <span class="min-w-0 flex-1">
                         <span class="block text-[14.5px] font-bold text-[#121d17]">Criar nova rota fixa</span>
-                        <span class="mt-0.5 block truncate text-[12.5px] text-[#7a867f]">Defina dias, horários e vagas do semestre</span>
+                        <span class="mt-0.5 block truncate text-[12.5px] text-[#7a867f]">Defina origem, destino, vagas e valor</span>
                     </span>
                     <svg class="h-4.5 w-4.5 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
                     </svg>
                 </button>
+
+                {{-- Lista de Contratos Coletivos do Condutor (Editar / Excluir) --}}
+                @if(count($contratosCondutor) > 0)
+                    <section class="uni-card p-4" aria-label="Meus contratos coletivos">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-[14.5px] font-bold text-[#121d17]">Meus contratos coletivos</h3>
+                            <span class="rounded-full bg-[#edf5e7] px-2.5 py-0.5 text-[11px] font-bold text-[#1f5c42]">
+                                {{ count($contratosCondutor) }}
+                            </span>
+                        </div>
+
+                        <div class="mt-3 space-y-2.5">
+                            @foreach($contratosCondutor as $contrato)
+                                <div class="rounded-[14px] border border-[#e4eae6] bg-[#f8faf8] p-3">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#6e7b74]">
+                                                Contrato #{{ $contrato['id_contrato'] }} · {{ $contrato['vagas_disponiveis'] }} {{ $contrato['vagas_disponiveis'] === 1 ? 'vaga' : 'vagas' }}
+                                            </p>
+                                            <p class="mt-0.5 truncate text-[13px] font-bold text-[#121d17]">
+                                                {{ $contrato['origem_curta'] }} → {{ $contrato['destino_curto'] }}
+                                            </p>
+                                            <p class="mt-0.5 text-[11.5px] text-[#6e7b74]">
+                                                Total: R$ {{ $contrato['valor_total_formatado'] }} · Data: {{ $contrato['data_carona'] }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-2.5 flex items-center gap-2">
+                                        <button type="button"
+                                                data-edit-contrato
+                                                data-contrato-id="{{ $contrato['id_contrato'] }}"
+                                                data-action="{{ route('caronas.atualizar', $contrato['id_contrato']) }}"
+                                                data-origem="{{ $contrato['origem_curta'] }}"
+                                                data-destino="{{ $contrato['destino_curto'] }}"
+                                                data-vagas="{{ $contrato['vagas_disponiveis'] }}"
+                                                data-valor="{{ $contrato['valor_total_estimado'] }}"
+                                                data-data="{{ $contrato['data_carona'] }}"
+                                                data-km="{{ $contrato['total_percorrido'] }}"
+                                                class="rounded-[10px] border border-[#dce3df] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#153f2e] transition hover:bg-[#edf5e7]">
+                                            Editar
+                                        </button>
+                                        <form method="POST"
+                                              action="{{ route('caronas.excluir', $contrato['id_contrato']) }}"
+                                              onsubmit="return confirm('Deseja excluir o contrato coletivo #{{ $contrato['id_contrato'] }}?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="rounded-[10px] border border-[#f4c2af] bg-[#fff2ed] px-3 py-1.5 text-[12px] font-semibold text-[#b84221] transition hover:bg-[#ffe8df]">
+                                                Excluir
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
             </div>
 
             {{-- Seção "Solicitações" --}}
@@ -417,6 +515,7 @@
 @push('modals')
     @include('partials.modals.filtros')
     @include('partials.modals.criar-rota')
+    @include('partials.modals.editar-rota')
     @include('partials.modals.detalhes-carona')
 @endpush
 

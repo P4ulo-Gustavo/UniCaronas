@@ -36,35 +36,55 @@
             </div>
         </div>
 
-        <form id="form-cadastrar-veiculo" class="mt-4">
-            {{-- Campos Modelo, Cor, Ano e Placa --}}
+        @if(($usuario['id_motorista'] ?? null) === null)
+            <div class="mt-4 rounded-[16px] border border-[#f2d9b6] bg-[#fff4e6] px-4 py-3 text-[12.5px] font-medium text-[#6e4212]">
+                Para cadastrar um veículo, primeiro informe sua CNH em <strong>Meu perfil → Atualizar dados da conta</strong>.
+            </div>
+        @endif
+
+        <form id="form-cadastrar-veiculo" method="POST" action="{{ route('veiculos.criar') }}" class="mt-4">
+            @csrf
+
+            {{-- Campos Fabricante, Modelo, Cor, Ano e Placa --}}
             <div class="divide-y divide-[#eef2ef] rounded-[18px] border border-[#dce3df] bg-white">
-                <div class="flex items-center justify-between gap-2 px-4 py-3.5">
-                    <div class="min-w-0 flex-1">
-                        <label for="veiculo-modelo" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">MODELO</label>
-                        <input id="veiculo-modelo"
+                <div class="grid grid-cols-2 divide-x divide-[#eef2ef]">
+                    <div class="px-4 py-3.5">
+                        <label for="veiculo-fabricante" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">FABRICANTE</label>
+                        <input id="veiculo-fabricante"
+                               name="fabricante"
                                type="text"
                                required
-                               value="Chevrolet Onix"
+                               maxlength="50"
+                               value="{{ old('fabricante', '') }}"
+                               placeholder="Ex: Chevrolet"
                                class="mt-0.5 w-full text-[14px] font-semibold text-[#121d17] focus:outline-none" />
                     </div>
-                    <svg class="h-4 w-4 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
-                    </svg>
+
+                    <div class="px-4 py-3.5">
+                        <label for="veiculo-modelo" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">MODELO</label>
+                        <input id="veiculo-modelo"
+                               name="modelo"
+                               type="text"
+                               required
+                               maxlength="50"
+                               value="{{ old('modelo', '') }}"
+                               placeholder="Ex: Onix"
+                               class="mt-0.5 w-full text-[14px] font-semibold text-[#121d17] focus:outline-none" />
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 px-4 py-3.5">
                     <div class="min-w-0 flex-1">
                         <label for="veiculo-cor" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">COR</label>
                         <input id="veiculo-cor"
+                               name="cor"
                                type="text"
                                required
-                               value="Prata"
+                               maxlength="30"
+                               value="{{ old('cor', '') }}"
+                               placeholder="Ex: Prata"
                                class="mt-0.5 w-full text-[14px] font-semibold text-[#121d17] focus:outline-none" />
                     </div>
-                    <svg class="h-4 w-4 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
-                    </svg>
                 </div>
 
                 <div class="grid grid-cols-2 divide-x divide-[#eef2ef]">
@@ -72,31 +92,28 @@
                         <div class="min-w-0 flex-1">
                             <label for="veiculo-ano" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">ANO</label>
                             <input id="veiculo-ano"
+                                   name="ano"
                                    type="number"
                                    min="1995"
                                    max="2027"
                                    required
-                                   value="2022"
+                                   value="{{ old('ano', date('Y')) }}"
                                    class="mt-0.5 w-full text-[14px] font-semibold text-[#121d17] focus:outline-none" />
                         </div>
-                        <svg class="h-4 w-4 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
-                        </svg>
                     </div>
 
                     <div class="flex items-center justify-between gap-2 px-4 py-3.5">
                         <div class="min-w-0 flex-1">
                             <label for="veiculo-placa" class="block text-[9.5px] font-semibold tracking-[0.07em] uppercase text-[#8b9690]">PLACA</label>
                             <input id="veiculo-placa"
+                                   name="placa"
                                    type="text"
                                    maxlength="8"
                                    required
-                                   value="DEF-4G56"
+                                   value="{{ old('placa', '') }}"
+                                   placeholder="Ex: DEF-4G56"
                                    class="mt-0.5 w-full text-[14px] font-semibold uppercase text-[#121d17] focus:outline-none" />
                         </div>
-                        <svg class="h-4 w-4 shrink-0 text-[#8b9690]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 4.5L13 10l-5.5 5.5" />
-                        </svg>
                     </div>
                 </div>
             </div>
@@ -132,8 +149,9 @@
             </div>
 
             <button type="submit"
-                    class="mt-6 flex h-[52px] w-full items-center justify-center rounded-[16px] bg-[#225e43] text-[15px] font-bold text-white shadow-xs transition hover:bg-[#194b35]">
-                Enviar para validação
+                    @disabled(($usuario['id_motorista'] ?? null) === null)
+                    class="mt-6 flex h-[52px] w-full items-center justify-center rounded-[16px] bg-[#225e43] text-[15px] font-bold text-white shadow-xs transition hover:bg-[#194b35] disabled:cursor-not-allowed disabled:opacity-50">
+                Cadastrar veículo
             </button>
         </form>
     </div>

@@ -67,13 +67,6 @@
                         </svg>
                         <span>Meus veículos</span>
                     </button>
-                    <a href="{{ route('consultas') }}"
-                       class="mt-1 flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[13.5px] font-medium text-[#4a5750] transition hover:bg-[#f2f6f3] hover:text-[#153f2e]">
-                        <svg class="h-4.5 w-4.5 text-[#225e43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-                        </svg>
-                        <span>Consultas SQL</span>
-                    </a>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">
                         @csrf
                         <button type="submit"

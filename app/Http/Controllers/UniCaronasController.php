@@ -7,7 +7,7 @@ use App\Models\Users;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class UniCaronasController extends Controller
 {
@@ -23,6 +23,24 @@ class UniCaronasController extends Controller
             ? $usuario['endereco']['rua']
             : ($usuario['endereco']['bairro'] !== '' ? $usuario['endereco']['bairro'] : $usuario['endereco']['municipio']);
 
+        $origemBusca = trim((string) $request->query('origem', ''));
+        $destinoBusca = trim((string) $request->query('destino', ''));
+        $generoParam = trim((string) $request->query('genero', 'Sem preferência'));
+
+        $sexoSql = '';
+        $generoLabel = 'Sem preferência';
+
+        if ($generoParam === 'Feminino' || $generoParam === 'F') {
+            $sexoSql = 'F';
+            $generoLabel = 'Feminino';
+        } elseif ($generoParam === 'Masculino' || $generoParam === 'M') {
+            $sexoSql = 'M';
+            $generoLabel = 'Masculino';
+        }
+
+        $buscaAtiva = $origemBusca !== '' || $destinoBusca !== '' || $sexoSql !== '';
+        $contratosCondutor = $this->listarContratosDoCondutor($usuario['id_motorista']);
+
         return view('pages.home', [
             'activeTab' => 'inicio',
             'modoInicial' => $modoInicial,
@@ -32,11 +50,18 @@ class UniCaronasController extends Controller
                 'destino' => $usuario['instituicao'],
                 'dias_horario' => 'Seg–Sex · 07:30',
             ],
-            'rotaCondutor' => $this->buscarRotaDoCondutor($usuario['id_motorista']),
-            'caronas' => $this->listarCaronasCompativeis(),
-            'solicitacoes' => $this->listarSolicitacoesPendentes($usuario['id_motorista']),
+            'filtrosBusca' => [
+                'origem' => $origemBusca,
+                'destino' => $destinoBusca,
+                'genero' => $generoLabel,
+                'ativo' => $buscaAtiva,
+            ],
+            'rotaCondutor' => $contratosCondutor[0] ?? null,
+            'contratosCondutor' => $contratosCondutor,
+            'caronas' => $this->listarCaronasCompativeis($origemBusca, $destinoBusca, $sexoSql, $buscaAtiva),
+            'solicitacoes' => [],
             'veiculos' => $this->listarVeiculosCondutor($usuario['id_motorista']),
-            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario'], $usuario['id_motorista']),
+            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario']),
         ]);
     }
 
@@ -78,6 +103,74 @@ class UniCaronasController extends Controller
                 'sucesso',
                 'Carona publicada com sucesso! Contrato coletivo #'.$resultado['id_contrato'].' salvo no banco de dados.'
             );
+    }
+
+    /**
+     * Atualiza um contrato coletivo pertencente ao motorista autenticado via SQL puro.
+     */
+    public function atualizarContratoColetivo(Request $request, int $idContrato): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        if ($usuario['id_motorista'] === null) {
+            return redirect()
+                ->route('home', ['modo' => 'condutor'])
+                ->with('erro', 'Apenas motoristas podem atualizar contratos coletivos.');
+        }
+
+        $dados = $request->validate([
+            'origem' => ['required', 'string', 'max:150'],
+            'destino' => ['required', 'string', 'max:150'],
+            'vagas_disponiveis' => ['required', 'integer', 'min:1', 'max:4'],
+            'valor_total_estimado' => ['required', 'numeric', 'min:0.01', 'max:99999.99'],
+            'data' => ['nullable', 'date'],
+            'total_percorrido' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
+        ]);
+
+        $atualizado = (new Motorista)->atualizarContratoColetivo((int) $usuario['id_motorista'], $idContrato, [
+            'origem' => trim($dados['origem']),
+            'destino' => trim($dados['destino']),
+            'vagas_disponiveis' => (int) $dados['vagas_disponiveis'],
+            'valor_total_estimado' => (float) $dados['valor_total_estimado'],
+            'data' => $dados['data'] ?? null,
+            'total_percorrido' => (float) ($dados['total_percorrido'] ?? 0),
+        ]);
+
+        if (! $atualizado) {
+            return redirect()
+                ->route('home', ['modo' => 'condutor'])
+                ->with('erro', 'Contrato coletivo não encontrado ou não pertence ao seu perfil.');
+        }
+
+        return redirect()
+            ->route('home', ['modo' => 'condutor'])
+            ->with('sucesso', 'Contrato coletivo #'.$idContrato.' atualizado com sucesso!');
+    }
+
+    /**
+     * Exclui um contrato coletivo pertencente ao motorista autenticado via SQL puro.
+     */
+    public function excluirContratoColetivo(int $idContrato): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        if ($usuario['id_motorista'] === null) {
+            return redirect()
+                ->route('home', ['modo' => 'condutor'])
+                ->with('erro', 'Apenas motoristas podem excluir contratos coletivos.');
+        }
+
+        $excluidos = (new Motorista)->excluirContratoColetivo((int) $usuario['id_motorista'], $idContrato);
+
+        if ($excluidos === 0) {
+            return redirect()
+                ->route('home', ['modo' => 'condutor'])
+                ->with('erro', 'Contrato coletivo não encontrado ou não pertence ao seu perfil.');
+        }
+
+        return redirect()
+            ->route('home', ['modo' => 'condutor'])
+            ->with('sucesso', 'Contrato coletivo #'.$idContrato.' excluído com sucesso!');
     }
 
     /**
@@ -150,52 +243,22 @@ class UniCaronasController extends Controller
             }
         }
 
-        $rotinasDb = DB::select(
-            "SELECT ci.id_contrato, ci.valor, ci.data_contratacao,
-                    cc.origem, cc.destino, u_mot.nome AS motorista
-             FROM contrato_individual ci
-             INNER JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-             INNER JOIN contrato_coletivo cc ON cc.id_contrato = ci.id_contrato
-             INNER JOIN motorista m ON m.id_motorista = cc.id_motorista
-             INNER JOIN usuario u_mot ON u_mot.id_usuario = m.id_usuario
-             WHERE p.id_usuario = ? AND ci.status = 'Ativo'",
-            [$idUsuario]
-        );
-
         $rotinasSemanais = [];
-        foreach ($rotinasDb as $rotina) {
+        $rotasVistas = [];
+        foreach ($historico as $item) {
+            $chave = $item['origem'].'|'.$item['destino'].'|'.$item['motorista'];
+            if (isset($rotasVistas[$chave])) {
+                continue;
+            }
+            $rotasVistas[$chave] = true;
+
             $rotinasSemanais[] = [
-                'id_contrato' => (int) $rotina->id_contrato,
+                'id_contrato' => (int) $item['id_carona'],
                 'horario' => 'Ativo',
                 'dias' => 'ROTA FIXA',
-                'trajeto' => $rotina->origem.' → '.$rotina->destino,
-                'detalhe' => 'com '.$rotina->motorista.' · desde '.$rotina->data_contratacao,
-                'valor_pessoa' => 'R$ '.number_format((float) $rotina->valor, 2, ',', '.'),
-            ];
-        }
-
-        $canceladasDb = DB::select(
-            "SELECT ci.id_contrato_individual, ci.data_contratacao, ci.valor,
-                    cc.origem, cc.destino, u_mot.nome AS motorista
-             FROM contrato_individual ci
-             INNER JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-             INNER JOIN contrato_coletivo cc ON cc.id_contrato = ci.id_contrato
-             INNER JOIN motorista m ON m.id_motorista = cc.id_motorista
-             INNER JOIN usuario u_mot ON u_mot.id_usuario = m.id_usuario
-             WHERE p.id_usuario = ? AND ci.status = 'Cancelado'",
-            [$idUsuario]
-        );
-
-        $viagensCanceladas = [];
-        foreach ($canceladasDb as $canc) {
-            $viagensCanceladas[] = [
-                'id_carona' => (int) $canc->id_contrato_individual,
-                'data' => $canc->data_contratacao,
-                'horario_embarque' => 'Contrato #'.$canc->id_contrato_individual,
-                'trajeto' => $canc->origem.' → '.$canc->destino,
-                'motorista' => $canc->motorista,
-                'motivo' => 'Contrato marcado como Cancelado no banco de dados.',
-                'valor_pago' => 'R$ '.number_format((float) $canc->valor, 2, ',', '.'),
+                'trajeto' => $item['origem'].' → '.$item['destino'],
+                'detalhe' => 'com '.$item['motorista'],
+                'valor_pessoa' => 'R$ '.number_format((float) $item['valor'], 2, ',', '.'),
             ];
         }
 
@@ -205,9 +268,9 @@ class UniCaronasController extends Controller
             'viagemEmAndamento' => $viagemEmAndamento,
             'rotinasSemanais' => $rotinasSemanais,
             'viagensRealizadas' => $viagensRealizadas,
-            'viagensCanceladas' => $viagensCanceladas,
+            'viagensCanceladas' => [],
             'veiculos' => $this->listarVeiculosCondutor($idMotorista),
-            'notificacoes' => $this->listarNotificacoes($idUsuario, $idMotorista),
+            'notificacoes' => $this->listarNotificacoes($idUsuario),
         ]);
     }
 
@@ -222,133 +285,147 @@ class UniCaronasController extends Controller
             'activeTab' => 'perfil',
             'usuario' => $usuario,
             'veiculos' => $this->listarVeiculosCondutor($usuario['id_motorista']),
-            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario'], $usuario['id_motorista']),
+            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario']),
         ]);
     }
 
     /**
-     * Executa e exibe as 10 consultas SQL da aplicação diretamente do banco de dados.
+     * Atualiza os dados cadastrais da conta do usuário autenticado via SQL puro.
      */
-    public function consultas(): View
+    public function atualizarPerfil(Request $request): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
-        $users = new Users;
-        $motorista = new Motorista;
 
-        $idUsuarioConsulta = $usuario['id_usuario'];
-        $idMotoristaConsulta = $usuario['id_motorista'] ?? 1;
-
-        $autenticacao = DB::select(
-            'SELECT u.id_usuario, u.nome, u.email_institucional, p.id_passageiro, m.id_motorista
-             FROM usuario u
-             INNER JOIN curso c ON c.id_curso = u.id_curso
-             INNER JOIN instituicao i ON i.id_instituicao = c.id_instituicao
-             LEFT JOIN passageiro p ON p.id_usuario = u.id_usuario
-             LEFT JOIN motorista m ON m.id_usuario = u.id_usuario
-             WHERE u.email_institucional = ? AND u.ativo = TRUE AND i.ativa = TRUE',
-            [$usuario['email_institucional']]
-        );
-
-        $cursoAtivo = DB::select(
-            'SELECT c.id_curso, c.nome_curso, i.nome AS instituicao
-             FROM curso c
-             INNER JOIN instituicao i ON i.id_instituicao = c.id_instituicao
-             WHERE c.ativo = TRUE AND i.ativa = TRUE
-             ORDER BY c.id_curso ASC'
-        );
-
-        $perfilUsuario = $users->lerPropriosDados($idUsuarioConsulta);
-
-        $listaAutenticacao = [];
-        foreach ($autenticacao as $row) {
-            $listaAutenticacao[] = (array) $row;
-        }
-
-        $listaCursos = [];
-        foreach ($cursoAtivo as $row) {
-            $listaCursos[] = (array) $row;
-        }
-
-        $listaConsultas = [
-            [
-                'numero' => 1,
-                'titulo' => 'Consulta de autenticação do usuário',
-                'conceitos' => 'INNER JOIN · LEFT JOIN · WHERE',
-                'objetivo' => 'Valida o acesso do usuário ativo e retorna seus IDs de passageiro e motorista para a sessão.',
-                'dados' => $listaAutenticacao,
-            ],
-            [
-                'numero' => 2,
-                'titulo' => 'Verificação de cursos e instituições ativos (RN01)',
-                'conceitos' => 'INNER JOIN · WHERE · ORDER BY',
-                'objetivo' => 'Lista os cursos e instituições ativos no banco para validação de cadastro.',
-                'dados' => $listaCursos,
-            ],
-            [
-                'numero' => 3,
-                'titulo' => 'Caronas dadas pelo motorista (ID '.$idMotoristaConsulta.')',
-                'conceitos' => 'INNER JOIN · COUNT · ORDER BY DESC',
-                'objetivo' => 'Lista as caronas ofertadas pelo motorista com o número de passageiros ativos, da mais recente à mais antiga.',
-                'dados' => $motorista->lerCaronasDadas($idMotoristaConsulta),
-            ],
-            [
-                'numero' => 4,
-                'titulo' => 'Rotas de carona disponíveis para busca',
-                'conceitos' => 'INNER JOIN · LEFT JOIN · ORDER BY ASC',
-                'objetivo' => 'Mostra rotas com vagas disponíveis, motorista, instituição e veículo ordenadas pelo menor valor.',
-                'dados' => $users->lerCaronasBuscadas(),
-            ],
-            [
-                'numero' => 5,
-                'titulo' => 'Dados completos do perfil do usuário logado',
-                'conceitos' => 'INNER JOIN · LEFT JOIN',
-                'objetivo' => 'Retorna dados pessoais, curso, instituição e papéis (passageiro/motorista) sem expor a senha.',
-                'dados' => $perfilUsuario !== null ? [$perfilUsuario] : [],
-            ],
-            [
-                'numero' => 6,
-                'titulo' => 'Veículos cadastrados do motorista (ID '.$idMotoristaConsulta.')',
-                'conceitos' => 'INNER JOIN · ORDER BY DESC',
-                'objetivo' => 'Lista os veículos vinculados ao motorista ordenados do ano mais novo ao mais antigo.',
-                'dados' => $motorista->lerVeiculos($idMotoristaConsulta),
-            ],
-            [
-                'numero' => 7,
-                'titulo' => 'Histórico de viagens contratadas pelo passageiro',
-                'conceitos' => 'INNER JOIN múltiplo · ORDER BY DESC',
-                'objetivo' => 'Mostra as caronas vinculadas ao contrato do passageiro, motorista, status e valor pago.',
-                'dados' => $users->historicoViagensPassageiro($idUsuarioConsulta),
-            ],
-            [
-                'numero' => 8,
-                'titulo' => 'Total de usuários, motoristas e passageiros por instituição',
-                'conceitos' => 'LEFT OUTER JOIN · GROUP BY · COUNT · ORDER BY',
-                'objetivo' => 'Agrupa por instituição e contabiliza quantos usuários, motoristas e passageiros pertencem a cada uma.',
-                'dados' => $users->totalUsuariosPorInstituicao(),
-            ],
-            [
-                'numero' => 9,
-                'titulo' => 'Resumo de caronas realizadas e quilometragem por motorista',
-                'conceitos' => 'INNER JOIN · GROUP BY · COUNT / SUM / AVG · ORDER BY DESC',
-                'objetivo' => 'Calcula quantas caronas cada motorista realizou, a soma total de km rodados e a média de km por viagem.',
-                'dados' => $motorista->resumoKmPorMotorista(),
-            ],
-            [
-                'numero' => 10,
-                'titulo' => 'Passageiros cadastrados sem contrato individual',
-                'conceitos' => 'INNER JOIN · LEFT OUTER JOIN (IS NULL) · ORDER BY ASC',
-                'objetivo' => 'Identifica passageiros cadastrados que ainda não contrataram nenhuma carona fixa no sistema.',
-                'dados' => $users->passageirosSemContrato(),
-            ],
-        ];
-
-        return view('pages.consultas', [
-            'activeTab' => 'perfil',
-            'usuario' => $usuario,
-            'consultas' => $listaConsultas,
-            'veiculos' => $this->listarVeiculosCondutor($usuario['id_motorista']),
-            'notificacoes' => $this->listarNotificacoes($usuario['id_usuario'], $usuario['id_motorista']),
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:100'],
+            'idade' => ['required', 'integer', 'min:16', 'max:99'],
+            'telefone' => ['required', 'string', 'max:20'],
+            'sexo' => ['nullable', 'in:M,F'],
+            'uf' => ['required', 'string', 'size:2'],
+            'municipio' => ['required', 'string', 'max:100'],
+            'bairro' => ['nullable', 'string', 'max:100'],
+            'rua' => ['nullable', 'string', 'max:150'],
+            'num_residencia' => ['nullable', 'string', 'max:10'],
+            'cep' => ['required', 'string', 'max:9'],
+            'nova_senha' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'num_cnh' => ['nullable', 'string', 'max:11'],
+        ], [
+            'nova_senha.confirmed' => 'As novas senhas informadas não conferem.',
+            'nova_senha.min' => 'A nova senha deve ter pelo menos 8 caracteres.',
         ]);
+
+        try {
+            $users = new Users;
+            $users->atualizarConta($usuario['id_usuario'], $dados);
+            $atualizado = $users->lerPropriosDados($usuario['id_usuario']);
+        } catch (Throwable) {
+            return redirect()
+                ->route('perfil')
+                ->withInput($request->except('nova_senha', 'nova_senha_confirmation'))
+                ->with('erro', 'Não foi possível atualizar a conta. Verifique se a CNH informada já está em uso.');
+        }
+
+        if ($atualizado !== null) {
+            $sessaoAtual = session('usuario_logado', []);
+            $sessaoAtual['nome'] = $atualizado['nome'];
+            $sessaoAtual['id_motorista'] = $atualizado['id_motorista'] ?? null;
+            $request->session()->put('usuario_logado', $sessaoAtual);
+        }
+
+        return redirect()
+            ->route('perfil')
+            ->with('sucesso', 'Dados da conta atualizados com sucesso!');
+    }
+
+    /**
+     * Exclui permanentemente a conta do usuário autenticado via SQL puro.
+     */
+    public function excluirPerfil(Request $request): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        (new Users)->excluirConta($usuario['id_usuario']);
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('login')
+            ->with('status', 'Sua conta foi excluída permanentemente.');
+    }
+
+    /**
+     * Cadastra um novo veículo para o motorista autenticado via SQL puro.
+     */
+    public function cadastrarVeiculo(Request $request): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        if ($usuario['id_motorista'] === null) {
+            return redirect()
+                ->back()
+                ->with('erro', 'Apenas usuários cadastrados como motorista (com CNH) podem cadastrar veículos.');
+        }
+
+        $motorista = new Motorista;
+        if (count($motorista->lerVeiculos((int) $usuario['id_motorista'])) >= 3) {
+            return redirect()
+                ->back()
+                ->with('erro', 'Limite de 3 veículos atingido. Exclua um veículo antes de cadastrar outro.');
+        }
+
+        $dados = $request->validate([
+            'fabricante' => ['required', 'string', 'max:50'],
+            'modelo' => ['required', 'string', 'max:50'],
+            'cor' => ['required', 'string', 'max:30'],
+            'placa' => ['required', 'string', 'max:8'],
+            'ano' => ['required', 'integer', 'min:1995', 'max:2027'],
+        ]);
+
+        try {
+            $motorista->cadastrarVeiculo((int) $usuario['id_motorista'], [
+                'fabricante' => trim($dados['fabricante']),
+                'modelo' => trim($dados['modelo']),
+                'cor' => trim($dados['cor']),
+                'placa' => strtoupper(trim($dados['placa'])),
+                'ano' => (int) $dados['ano'],
+            ]);
+        } catch (Throwable) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('erro', 'Não foi possível cadastrar o veículo. Verifique se a placa já está cadastrada.');
+        }
+
+        return redirect()
+            ->back()
+            ->with('sucesso', 'Veículo cadastrado com sucesso!');
+    }
+
+    /**
+     * Exclui um veículo pertencente ao motorista autenticado via SQL puro.
+     */
+    public function excluirVeiculo(int $idCarro): RedirectResponse
+    {
+        $usuario = $this->dadosUsuarioLogado();
+
+        if ($usuario['id_motorista'] === null) {
+            return redirect()
+                ->back()
+                ->with('erro', 'Apenas motoristas podem excluir veículos.');
+        }
+
+        $excluidos = (new Motorista)->excluirVeiculo((int) $usuario['id_motorista'], $idCarro);
+
+        if ($excluidos === 0) {
+            return redirect()
+                ->back()
+                ->with('erro', 'Veículo não encontrado ou não pertence ao seu perfil.');
+        }
+
+        return redirect()
+            ->back()
+            ->with('sucesso', 'Veículo excluído com sucesso!');
     }
 
     /**
@@ -371,17 +448,16 @@ class UniCaronasController extends Controller
 
         $totalCaronas = 0;
         if ($idUsuario > 0) {
-            $contagem = DB::selectOne(
-                'SELECT COUNT(DISTINCT ca.id_carona) AS total
-                 FROM carona ca
-                 INNER JOIN contrato_coletivo cc ON cc.id_contrato = ca.id_contrato
-                 LEFT JOIN motorista m ON m.id_motorista = cc.id_motorista
-                 LEFT JOIN contrato_individual ci ON ci.id_contrato = cc.id_contrato
-                 LEFT JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-                 WHERE m.id_usuario = ? OR p.id_usuario = ?',
-                [$idUsuario, $idUsuario]
-            );
-            $totalCaronas = $contagem !== null ? (int) $contagem->total : 0;
+            $idsCaronas = [];
+            foreach ((new Users)->historicoViagensPassageiro($idUsuario) as $item) {
+                $idsCaronas[(int) $item['id_carona']] = true;
+            }
+            if ($idMotorista !== null) {
+                foreach ((new Motorista)->lerCaronasDadas($idMotorista) as $item) {
+                    $idsCaronas[(int) $item['id_carona']] = true;
+                }
+            }
+            $totalCaronas = count($idsCaronas);
         }
 
         return [
@@ -416,52 +492,46 @@ class UniCaronasController extends Controller
     }
 
     /**
-     * Busca a rota fixa cadastrada pelo condutor logado via SQL puro.
+     * Lista todos os contratos coletivos cadastrados pelo condutor logado via SQL puro.
      *
-     * @return array<string, mixed>|null
+     * @return list<array<string, mixed>>
      */
-    private function buscarRotaDoCondutor(?int $idMotorista): ?array
+    private function listarContratosDoCondutor(?int $idMotorista): array
     {
         if ($idMotorista === null) {
-            return null;
+            return [];
         }
 
-        $rota = DB::selectOne(
-            'SELECT id_contrato, vagas_disponiveis, valor_total_estimado, origem, destino
-             FROM contrato_coletivo
-             WHERE id_motorista = ?
-             ORDER BY id_contrato DESC
-             LIMIT 1',
-            [$idMotorista]
-        );
+        $registros = (new Motorista)->lerContratosColetivos($idMotorista);
+        $lista = [];
 
-        if ($rota === null) {
-            return null;
+        foreach ($registros as $rota) {
+            $ocupadas = (int) $rota['vagas_ocupadas'];
+            $vagasDisponiveis = (int) $rota['vagas_disponiveis'];
+            $totais = max($ocupadas + $vagasDisponiveis, 1);
+            $valorTotal = (float) $rota['valor_total_estimado'];
+            $valorPessoa = number_format($valorTotal / ($vagasDisponiveis + 1), 2, ',', '.');
+
+            $lista[] = [
+                'id_contrato' => (int) $rota['id_contrato'],
+                'semestre' => 'ROTA FIXA · CONTRATO #'.$rota['id_contrato'],
+                'titulo' => 'Casa → Campus',
+                'origem_curta' => $rota['origem'],
+                'destino_curto' => $rota['destino'],
+                'recorrencia' => 'Seg–Sex',
+                'vagas_disponiveis' => $vagasDisponiveis,
+                'vagas_ocupadas' => $ocupadas,
+                'vagas_totais' => $totais,
+                'horario_saida' => '07:30',
+                'valor_total_estimado' => number_format($valorTotal, 2, '.', ''),
+                'valor_total_formatado' => number_format($valorTotal, 2, ',', '.'),
+                'valor_pessoa' => $valorPessoa,
+                'data_carona' => (string) ($rota['data_carona'] ?? date('Y-m-d')),
+                'total_percorrido' => number_format((float) ($rota['total_percorrido'] ?? 0), 1, '.', ''),
+            ];
         }
 
-        $ativos = DB::selectOne(
-            "SELECT COUNT(*) AS total
-             FROM contrato_individual
-             WHERE id_contrato = ? AND status = 'Ativo'",
-            [$rota->id_contrato]
-        );
-
-        $ocupadas = $ativos !== null ? (int) $ativos->total : 0;
-        $totais = max($ocupadas + (int) $rota->vagas_disponiveis, 1);
-        $valorPessoa = number_format(((float) $rota->valor_total_estimado) / $totais, 2, ',', '.');
-
-        return [
-            'id_contrato' => (int) $rota->id_contrato,
-            'semestre' => 'ROTA FIXA · CONTRATO #'.$rota->id_contrato,
-            'titulo' => 'Casa → Campus',
-            'origem_curta' => $rota->origem,
-            'destino_curto' => $rota->destino,
-            'recorrencia' => 'Seg–Sex',
-            'vagas_ocupadas' => $ocupadas,
-            'vagas_totais' => $totais,
-            'horario_saida' => '07:30',
-            'valor_pessoa' => $valorPessoa,
-        ];
+        return $lista;
     }
 
     /**
@@ -469,9 +539,13 @@ class UniCaronasController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function listarCaronasCompativeis(): array
-    {
-        $registros = (new Users)->lerCaronasBuscadas();
+    private function listarCaronasCompativeis(
+        string $origem = '',
+        string $destino = '',
+        string $sexo = '',
+        bool $mostrarTodas = false
+    ): array {
+        $registros = (new Users)->lerCaronasBuscadas($origem, $destino, $sexo);
         $caronas = [];
         $contratosVistos = [];
 
@@ -486,6 +560,14 @@ class UniCaronasController extends Controller
             $valorTotal = (float) $item['valor_total_estimado'];
             $valorPessoa = $vagas > 0 ? $valorTotal / ($vagas + 1) : $valorTotal;
 
+            $sexoMotorista = (string) ($item['sexo_motorista'] ?? '');
+            $generoMotorista = 'Sem preferência';
+            if ($sexoMotorista === 'F') {
+                $generoMotorista = 'Feminino';
+            } elseif ($sexoMotorista === 'M') {
+                $generoMotorista = 'Masculino';
+            }
+
             $caronas[] = [
                 'id_carona' => $idContrato,
                 'motorista' => $item['motorista'],
@@ -495,7 +577,7 @@ class UniCaronasController extends Controller
                 'avaliacao' => 5.0,
                 'avaliacao_formatada' => 'Verificado',
                 'verificado' => true,
-                'genero' => 'Sem preferência',
+                'genero' => $generoMotorista,
                 'curso' => $item['instituicao'],
                 'horario' => '07:30',
                 'tag_rotina' => 'Rota fixa · Contrato #'.$idContrato,
@@ -504,54 +586,11 @@ class UniCaronasController extends Controller
                 'vagas' => $vagas,
                 'preco' => number_format($valorPessoa, 2, ',', '.'),
                 'veiculo' => trim(($item['modelo'] ?? 'Veículo').' · '.($item['cor'] ?? '').' · '.($item['placa'] ?? '')),
-                'destaque_inicial' => count($caronas) < 3,
+                'destaque_inicial' => $mostrarTodas || count($caronas) < 3,
             ];
         }
 
         return $caronas;
-    }
-
-    /**
-     * Lista solicitações pendentes no banco para as rotas do condutor logado via SQL puro.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function listarSolicitacoesPendentes(?int $idMotorista): array
-    {
-        if ($idMotorista === null) {
-            return [];
-        }
-
-        $sql = "SELECT ci.id_contrato_individual, ci.data_contratacao, ci.valor,
-                       u.nome, c.nome_curso, cc.origem, cc.destino
-                FROM contrato_individual ci
-                INNER JOIN passageiro p ON p.id_passageiro = ci.id_passageiro
-                INNER JOIN usuario u ON u.id_usuario = p.id_usuario
-                INNER JOIN curso c ON c.id_curso = u.id_curso
-                INNER JOIN contrato_coletivo cc ON cc.id_contrato = ci.id_contrato
-                WHERE cc.id_motorista = ?
-                  AND ci.status = 'Pendente'
-                ORDER BY ci.data_contratacao DESC";
-
-        $registros = DB::select($sql, [$idMotorista]);
-        $lista = [];
-
-        foreach ($registros as $item) {
-            $lista[] = [
-                'id_solicitacao' => (int) $item->id_contrato_individual,
-                'nome' => $item->nome,
-                'iniciais' => $this->gerarIniciais($item->nome),
-                'avatar_bg' => '#dbeddf',
-                'avatar_cor' => '#1f5c42',
-                'avaliacao' => 'Verificado',
-                'curso' => $item->nome_curso,
-                'texto_antes' => 'Solicitou vaga na rota ',
-                'texto_destaque' => $item->origem.' → '.$item->destino,
-                'texto_depois' => ' (R$ '.number_format((float) $item->valor, 2, ',', '.').' em '.$item->data_contratacao.').',
-            ];
-        }
-
-        return $lista;
     }
 
     /**
@@ -586,23 +625,13 @@ class UniCaronasController extends Controller
     }
 
     /**
-     * Gera notificações a partir dos registros reais do banco (solicitações pendentes e caronas agendadas).
+     * Gera notificações a partir das caronas agendadas do usuário via Users::historicoViagensPassageiro().
      *
      * @return list<array<string, mixed>>
      */
-    private function listarNotificacoes(int $idUsuario, ?int $idMotorista): array
+    private function listarNotificacoes(int $idUsuario): array
     {
         $notificacoes = [];
-
-        foreach ($this->listarSolicitacoesPendentes($idMotorista) as $sol) {
-            $notificacoes[] = [
-                'id' => $sol['id_solicitacao'],
-                'titulo' => 'Solicitação pendente',
-                'descricao' => $sol['nome'].' ('.$sol['curso'].') solicitou vaga na rota '.$sol['texto_destaque'].'.',
-                'tempo' => 'Pendente',
-                'nao_lida' => true,
-            ];
-        }
 
         $agendadas = (new Users)->historicoViagensPassageiro($idUsuario);
         foreach ($agendadas as $item) {

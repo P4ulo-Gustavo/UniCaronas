@@ -148,15 +148,26 @@
                 </dl>
 
                 <div class="mt-4 grid grid-cols-1 gap-2.5 border-t border-[#eef2ef] pt-3.5 sm:grid-cols-2">
-                    <a href="{{ route('consultas') }}"
-                       class="flex h-[42px] w-full items-center justify-center rounded-[13px] bg-[#153f2e] text-[13px] font-bold text-[#d7ef8f] transition hover:bg-[#1b4d39]">
-                        Consultas SQL
-                    </a>
+                    <button type="button"
+                            data-open-modal="editar-perfil"
+                            class="flex h-[42px] w-full items-center justify-center rounded-[13px] bg-[#225e43] text-[13px] font-bold text-white transition hover:bg-[#194b35] sm:col-span-2">
+                        Atualizar dados da conta
+                    </button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                                class="flex h-[42px] w-full items-center justify-center rounded-[13px] border border-[#f4c2af] bg-[#fff2ed] text-[13px] font-bold text-[#b84221] transition hover:bg-[#ffe8df]">
+                                class="flex h-[42px] w-full items-center justify-center rounded-[13px] border border-[#dce3df] bg-white text-[13px] font-bold text-[#1e2b24] transition hover:bg-[#f4f7f5]">
                             Sair da conta
+                        </button>
+                    </form>
+                    <form method="POST"
+                          action="{{ route('perfil.excluir') }}"
+                          onsubmit="return confirm('Tem certeza que deseja excluir sua conta permanentemente? Todos os seus dados serão removidos.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="flex h-[42px] w-full items-center justify-center rounded-[13px] border border-[#f4c2af] bg-[#fff2ed] text-[13px] font-bold text-[#b84221] transition hover:bg-[#ffe8df]">
+                            Excluir minha conta
                         </button>
                     </form>
                 </div>
@@ -164,4 +175,8 @@
         </div>
     </div>
 @endsection
+
+@push('modals')
+    @include('partials.modals.editar-perfil')
+@endpush
 

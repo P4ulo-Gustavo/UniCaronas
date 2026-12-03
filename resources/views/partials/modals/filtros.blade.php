@@ -82,16 +82,17 @@
         </div>
 
         {{-- Gênero do condutor --}}
+        @php($generoAtual = $filtrosBusca['genero'] ?? 'Sem preferência')
         <div class="mt-5">
             <p class="text-[13px] font-semibold text-[#1e2b24]">Gênero do condutor</p>
             <div class="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" data-filter-gender="Sem preferência" class="uni-filter-chip is-selected">
+                <button type="button" data-filter-gender="Sem preferência" class="uni-filter-chip {{ $generoAtual === 'Sem preferência' ? 'is-selected' : '' }}">
                     Sem preferência
                 </button>
-                <button type="button" data-filter-gender="Feminino" class="uni-filter-chip">
+                <button type="button" data-filter-gender="Feminino" class="uni-filter-chip {{ $generoAtual === 'Feminino' ? 'is-selected' : '' }}">
                     Feminino
                 </button>
-                <button type="button" data-filter-gender="Masculino" class="uni-filter-chip">
+                <button type="button" data-filter-gender="Masculino" class="uni-filter-chip {{ $generoAtual === 'Masculino' ? 'is-selected' : '' }}">
                     Masculino
                 </button>
             </div>
@@ -100,7 +101,7 @@
         <button id="btn-aplicar-filtros"
                 type="button"
                 class="mt-7 flex h-[52px] w-full items-center justify-center rounded-[16px] bg-[#225e43] text-[15px] font-bold text-white shadow-xs transition hover:bg-[#194b35]">
-            Mostrar 12 caronas
+            Aplicar filtros
         </button>
     </div>
 </div>

@@ -77,15 +77,20 @@
 
                             <div class="mt-3 flex flex-wrap gap-2">
                                 <button type="button"
-                                        data-open-modal="cadastrar-veiculo"
-                                        class="rounded-[10px] border border-[#dce3df] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#1e2b24] transition hover:bg-[#f4f7f5]">
-                                    Editar dados
-                                </button>
-                                <button type="button"
                                         onclick="window.uniToast('Documentação em dia', 'CRLV 2026 e CNH validados e regulares (RF02).')"
                                         class="rounded-[10px] border border-[#dce3df] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#1e2b24] transition hover:bg-[#f4f7f5]">
                                     Documentos
                                 </button>
+                                <form method="POST"
+                                      action="{{ route('veiculos.excluir', $veiculo['id_carro']) }}"
+                                      onsubmit="return confirm('Deseja excluir o veículo {{ $veiculo['placa'] }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="rounded-[10px] border border-[#f4c2af] bg-[#fff2ed] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#b84221] transition hover:bg-[#ffe8df]">
+                                        Excluir veículo
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -98,15 +103,24 @@
         </div>
 
         {{-- Status de Regularidade do Condutor --}}
-        <div class="mt-3.5 flex items-center gap-3 rounded-[16px] bg-[#edf5e7] px-4 py-3.5">
-            <svg class="h-5 w-5 shrink-0 text-[#225e43]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" />
-            </svg>
-            <div>
-                <p class="text-[13.5px] font-bold text-[#1f5c42]">Pronto para oferecer caronas</p>
-                <p class="mt-0.5 text-[11.5px] text-[#5e7865]">CNH e documentos do veículo estão válidos.</p>
+        @if(($usuario['id_motorista'] ?? null) !== null && count($veiculos) > 0)
+            <div class="mt-3.5 flex items-center gap-3 rounded-[16px] bg-[#edf5e7] px-4 py-3.5">
+                <svg class="h-5 w-5 shrink-0 text-[#225e43]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" />
+                </svg>
+                <div>
+                    <p class="text-[13.5px] font-bold text-[#1f5c42]">Pronto para oferecer caronas</p>
+                    <p class="mt-0.5 text-[11.5px] text-[#5e7865]">CNH e documentos do veículo estão válidos.</p>
+                </div>
             </div>
-        </div>
+        @else
+            <div class="mt-3.5 flex items-center gap-3 rounded-[16px] bg-[#fff4e6] px-4 py-3.5">
+                <div>
+                    <p class="text-[13.5px] font-bold text-[#6e4212]">Cadastro de motorista incompleto</p>
+                    <p class="mt-0.5 text-[11.5px] text-[#8a6236]">Cadastre sua CNH no perfil e adicione ao menos um veículo.</p>
+                </div>
+            </div>
+        @endif
 
         {{-- Botão Tracejado: Adicionar Outro Veículo --}}
         <button type="button"

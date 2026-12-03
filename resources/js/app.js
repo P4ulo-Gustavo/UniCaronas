@@ -142,75 +142,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Busca por Filtros Avançados (RF04 - img-001.png)
     const rideCards = Array.from(document.querySelectorAll('[data-ride-card]'));
-    const filterTimeStart = document.getElementById('filtro-hora-inicio');
-    const filterTimeEnd = document.getElementById('filtro-hora-fim');
+    const searchForm = document.getElementById('form-busca-caronas');
+    const searchGenderInput = document.getElementById('input-rotina-genero');
     const filterSubmitBtn = document.getElementById('btn-aplicar-filtros');
     const toggleAllRidesBtn = document.getElementById('btn-ver-todas-rotas');
     const emptyRidesState = document.getElementById('rotas-empty-state');
-    const activeFiltersDot = document.getElementById('filtros-active-indicator');
-    const searchOriginInput = document.getElementById('input-rotina-origem');
-    const searchDestInput = document.getElementById('input-rotina-destino');
-    const heroSearchBtn = document.getElementById('btn-hero-buscar');
+    const buscaAtivaServidor = searchForm?.dataset.buscaAtiva === '1';
 
     let filterState = {
         minRating: 4.0,
-        gender: 'Sem preferência',
-        showAll: false,
-        appliedOnce: false,
+        gender: searchGenderInput?.value || 'Sem preferência',
+        showAll: buscaAtivaServidor,
     };
-
-    function timeToMinutes(hhmm) {
-        if (!hhmm || !hhmm.includes(':')) {
-            return 0;
-        }
-        const [h, m] = hhmm.split(':').map(Number);
-        return (h * 60) + m;
-    }
-
-    function computeMatchingRides() {
-        if (!rideCards.length) {
-            return [];
-        }
-
-        const startMins = timeToMinutes(filterTimeStart ? filterTimeStart.value : '06:00');
-        const endMins = timeToMinutes(filterTimeEnd ? filterTimeEnd.value : '09:00');
-
-        return rideCards.filter((card) => {
-            const rideMins = timeToMinutes(card.dataset.horario || '07:30');
-            const rating = parseFloat(card.dataset.avaliacao || '5');
-            const gender = card.dataset.genero || '';
-
-            const timeOk = rideMins >= startMins && rideMins <= endMins;
-            const ratingOk = rating >= filterState.minRating;
-            const genderOk = filterState.gender === 'Sem preferência' || gender === filterState.gender;
-
-            return timeOk && ratingOk && genderOk;
-        });
-    }
-
-    function updateFilterButtonLabel() {
-        if (!filterSubmitBtn || !rideCards.length) {
-            return;
-        }
-        const matches = computeMatchingRides();
-        const count = matches.length;
-        filterSubmitBtn.textContent = count === 1 ? 'Mostrar 1 carona' : `Mostrar ${count} caronas`;
-    }
 
     function renderRideList() {
         if (!rideCards.length) {
+            if (emptyRidesState) {
+                emptyRidesState.classList.remove('hidden');
+            }
             return;
         }
 
-        const matchingSet = new Set(computeMatchingRides());
         let visibleCount = 0;
 
         rideCards.forEach((card) => {
-            const isMatch = matchingSet.has(card);
             const isInitialHighlight = card.dataset.destaque === '1';
-            const shouldShow = filterState.appliedOnce || filterState.showAll
-                ? isMatch
-                : (isMatch && isInitialHighlight);
+            const shouldShow = filterState.showAll || isInitialHighlight;
 
             card.classList.toggle('hidden', !shouldShow);
             if (shouldShow) {
@@ -223,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (toggleAllRidesBtn) {
-            toggleAllRidesBtn.textContent = (filterState.showAll || filterState.appliedOnce)
+            toggleAllRidesBtn.textContent = filterState.showAll
                 ? `Mostrando ${visibleCount}`
                 : 'Ver todas';
         }
@@ -234,7 +191,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-filter-rating]').forEach((c) => c.classList.remove('is-selected'));
             chip.classList.add('is-selected');
             filterState.minRating = parseFloat(chip.dataset.filterRating || '0');
-            updateFilterButtonLabel();
         });
     });
 
@@ -243,56 +199,31 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-filter-gender]').forEach((c) => c.classList.remove('is-selected'));
             chip.classList.add('is-selected');
             filterState.gender = chip.dataset.filterGender || 'Sem preferência';
-            updateFilterButtonLabel();
+            if (searchGenderInput) {
+                searchGenderInput.value = filterState.gender;
+            }
         });
-    });
-
-    [filterTimeStart, filterTimeEnd].forEach((input) => {
-        if (input) {
-            input.addEventListener('input', updateFilterButtonLabel);
-            input.addEventListener('change', updateFilterButtonLabel);
-        }
     });
 
     if (filterSubmitBtn) {
         filterSubmitBtn.addEventListener('click', () => {
-            filterState.appliedOnce = true;
-            filterState.showAll = true;
-            renderRideList();
-            closeAllModals();
-            if (activeFiltersDot) {
-                activeFiltersDot.classList.remove('hidden');
+            if (searchGenderInput) {
+                searchGenderInput.value = filterState.gender;
             }
-            const matches = computeMatchingRides();
-            showToast(
-                `${matches.length} ${matches.length === 1 ? 'carona compatível encontrada' : 'caronas compatíveis encontradas'}`,
-                `Horário ${filterTimeStart?.value || '06:00'}–${filterTimeEnd?.value || '09:00'} · ${filterState.gender}`
-            );
+            closeAllModals();
+            if (searchForm) {
+                searchForm.submit();
+            }
         });
     }
 
     if (toggleAllRidesBtn) {
         toggleAllRidesBtn.addEventListener('click', () => {
             filterState.showAll = !filterState.showAll;
-            if (!filterState.showAll) {
-                filterState.appliedOnce = false;
-            }
             renderRideList();
         });
     }
 
-    if (heroSearchBtn) {
-        heroSearchBtn.addEventListener('click', () => {
-            filterState.showAll = true;
-            filterState.appliedOnce = true;
-            renderRideList();
-            const orig = searchOriginInput ? searchOriginInput.value : 'Residencial Alameda';
-            const dest = searchDestInput ? searchDestInput.value : 'UniCentro';
-            showToast('Match de rotina atualizado!', `${orig} → ${dest}`);
-        });
-    }
-
-    updateFilterButtonLabel();
     renderRideList();
 
     // Detalhes da Carona & Solicitação de Vaga (RF05)
@@ -446,6 +377,69 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Modal Editar Contrato Coletivo
+    const formEditarRota = document.getElementById('form-editar-rota');
+    const editarVagasSelect = document.getElementById('editar-rota-vagas');
+    const editarValorInput = document.getElementById('editar-rota-valor');
+    const editarRateioEl = document.getElementById('editar-rota-rateio-valor');
+
+    function atualizarRateioEditarRota() {
+        if (!editarVagasSelect || !editarRateioEl) {
+            return;
+        }
+        const vagas = parseInt(editarVagasSelect.value, 10) || 1;
+        const valorTotal = parseFloat(editarValorInput?.value || '0') || 0;
+        const porPessoa = (valorTotal / (vagas + 1)).toFixed(2).replace('.', ',');
+        editarRateioEl.textContent = `R$ ${porPessoa} por pessoa`;
+    }
+
+    if (editarVagasSelect) {
+        editarVagasSelect.addEventListener('change', atualizarRateioEditarRota);
+    }
+    if (editarValorInput) {
+        editarValorInput.addEventListener('input', atualizarRateioEditarRota);
+    }
+
+    document.querySelectorAll('[data-edit-contrato]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!formEditarRota) {
+                return;
+            }
+            formEditarRota.action = btn.dataset.action || '';
+            const subtitulo = document.getElementById('editar-rota-subtitulo');
+            if (subtitulo) {
+                subtitulo.textContent = `CONTRATO COLETIVO #${btn.dataset.contratoId || ''}`;
+            }
+
+            const origemEl = document.getElementById('editar-rota-origem');
+            const destinoEl = document.getElementById('editar-rota-destino');
+            const dataEl = document.getElementById('editar-rota-data');
+            const kmEl = document.getElementById('editar-rota-km');
+
+            if (origemEl) {
+                origemEl.value = btn.dataset.origem || '';
+            }
+            if (destinoEl) {
+                destinoEl.value = btn.dataset.destino || '';
+            }
+            if (editarVagasSelect) {
+                editarVagasSelect.value = btn.dataset.vagas || '2';
+            }
+            if (editarValorInput) {
+                editarValorInput.value = btn.dataset.valor || '26.00';
+            }
+            if (dataEl) {
+                dataEl.value = btn.dataset.data || '';
+            }
+            if (kmEl) {
+                kmEl.value = btn.dataset.km || '0';
+            }
+
+            atualizarRateioEditarRota();
+            openModal('editar-rota');
+        });
+    });
+
     // Modal Cadastrar Veículo & Meus Veículos (img-005.png & img-006.png - RF02)
     const crlvInput = document.getElementById('input-crlv-arquivo');
     const crlvLabelTitle = document.getElementById('crlv-label-titulo');
@@ -459,61 +453,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 crlvLabelTitle.textContent = file.name;
                 crlvLabelSub.textContent = `Arquivo anexado (${sizeMb} MB) · Pronto para envio`;
             }
-        });
-    }
-
-    const formCadastrarVeiculo = document.getElementById('form-cadastrar-veiculo');
-    if (formCadastrarVeiculo) {
-        formCadastrarVeiculo.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const modelo = document.getElementById('veiculo-modelo')?.value.trim() || 'Chevrolet Onix';
-            const cor = document.getElementById('veiculo-cor')?.value.trim() || 'Prata';
-            const ano = document.getElementById('veiculo-ano')?.value.trim() || '2022';
-            const placa = (document.getElementById('veiculo-placa')?.value.trim() || 'DEF-4G56').toUpperCase();
-
-            const listContainer = document.getElementById('lista-meus-veiculos');
-            const countLabel = document.getElementById('contador-meus-veiculos');
-
-            if (listContainer) {
-                const currentCount = listContainer.querySelectorAll('[data-vehicle-item]').length;
-                if (currentCount >= 3) {
-                    showToast('Limite de 3 veículos atingido', 'Remova um veículo antes de cadastrar outro.', 'warning');
-                    return;
-                }
-
-                const newCard = document.createElement('div');
-                newCard.dataset.vehicleItem = '1';
-                newCard.className = 'rounded-[20px] border border-[#dce3df] bg-white p-3.5';
-                newCard.innerHTML = `
-                    <div class="flex gap-3.5">
-                        <div class="flex w-[108px] shrink-0 flex-col items-center justify-center rounded-[14px] bg-[#e3eae6] px-2 py-4">
-                            <svg class="h-8 w-8 text-[#225e43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14v-5l-2-5H7L5 12v5zm0 0v2m14-2v2M7.5 14.5h.01M16.5 14.5h.01M6 12h12" />
-                            </svg>
-                            <span class="mt-2.5 rounded-[7px] border border-[#cad4ce] bg-white px-2 py-0.5 text-[10.5px] font-bold tracking-wider text-[#121d17]">${placa}</span>
-                        </div>
-                        <div class="min-w-0 flex-1 py-0.5">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex items-center gap-1 rounded-full bg-[#fff4e6] px-2.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#8a5216]">EM ANÁLISE</span>
-                            </div>
-                            <h4 class="mt-2 text-[16px] font-bold text-[#121d17]">${modelo}</h4>
-                            <p class="text-[12px] text-[#7a867f]">${cor} · ${ano} · 5 lugares</p>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <span class="rounded-[10px] border border-[#dce3df] px-2.5 py-1 text-[11.5px] font-semibold text-[#6e7b74]">CRLV enviado</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                listContainer.appendChild(newCard);
-
-                if (countLabel) {
-                    countLabel.textContent = `${currentCount + 1} de 3 veículos cadastrados`;
-                }
-            }
-
-            closeAllModals();
-            setTimeout(() => openModal('meus-veiculos'), 140);
-            showToast('Veículo enviado para validação!', `${modelo} (${placa}) está em análise documental.`);
         });
     }
 

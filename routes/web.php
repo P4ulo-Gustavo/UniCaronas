@@ -16,8 +16,17 @@ Route::middleware('visitante')->group(function (): void {
 Route::middleware('autenticado')->group(function (): void {
     Route::get('/', [UniCaronasController::class, 'index'])->name('home');
     Route::post('/caronas', [UniCaronasController::class, 'criarCarona'])->name('caronas.criar');
+    Route::put('/caronas/{idContrato}', [UniCaronasController::class, 'atualizarContratoColetivo'])->name('caronas.atualizar');
+    Route::delete('/caronas/{idContrato}', [UniCaronasController::class, 'excluirContratoColetivo'])->name('caronas.excluir');
+
     Route::get('/viagens', [UniCaronasController::class, 'viagens'])->name('viagens');
+
     Route::get('/perfil', [UniCaronasController::class, 'perfil'])->name('perfil');
-    Route::get('/consultas', [UniCaronasController::class, 'consultas'])->name('consultas');
+    Route::put('/perfil', [UniCaronasController::class, 'atualizarPerfil'])->name('perfil.atualizar');
+    Route::delete('/perfil', [UniCaronasController::class, 'excluirPerfil'])->name('perfil.excluir');
+
+    Route::post('/veiculos', [UniCaronasController::class, 'cadastrarVeiculo'])->name('veiculos.criar');
+    Route::delete('/veiculos/{idCarro}', [UniCaronasController::class, 'excluirVeiculo'])->name('veiculos.excluir');
+
     Route::post('/logout', [AuthController::class, 'sair'])->name('logout');
 });
