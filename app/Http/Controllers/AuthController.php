@@ -12,17 +12,11 @@ use Throwable;
 
 class AuthController extends Controller
 {
-    /**
-     * Exibe a tela de login institucional.
-     */
     public function mostrarLogin(): View
     {
         return view('pages.auth.login');
     }
 
-    /**
-     * Autentica o usuário via SQL puro (Users::login) e inicia a sessão.
-     */
     public function entrar(Request $request): RedirectResponse
     {
         $dados = $request->validate([
@@ -51,9 +45,6 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    /**
-     * Exibe a tela de cadastro institucional carregando instituições e cursos ativos.
-     */
     public function mostrarCadastro(): View
     {
         return view('pages.cadastro', [
@@ -61,9 +52,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Cadastra um novo usuário via SQL puro (Users::cadastro) e efetua login automático.
-     */
     public function registrar(Request $request): RedirectResponse
     {
         $dados = $request->validate([
@@ -132,7 +120,7 @@ class AuthController extends Controller
         if ($idUsuario === 0) {
             return back()
                 ->withInput($request->except('senha', 'senha_confirmation'))
-                ->withErrors(['id_curso' => 'Curso ou instituição inativa/inexistente (RN01).']);
+                ->withErrors(['id_curso' => 'Curso ou instituição inativa ou inexistente.']);
         }
 
         $usuario = $users->login($dados['email_institucional'], $dados['senha']);
@@ -154,9 +142,6 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    /**
-     * Encerra a sessão do usuário e redireciona para o login.
-     */
     public function sair(Request $request): RedirectResponse
     {
         $request->session()->invalidate();
@@ -167,11 +152,6 @@ class AuthController extends Controller
             ->with('status', 'Você saiu da sua conta com segurança.');
     }
 
-    /**
-     * Busca instituições e cursos ativos via SQL (com fallback caso o banco ainda esteja vazio).
-     *
-     * @return list<array<string, mixed>>
-     */
     private function buscarInstituicoesECursos(): array
     {
         try {
@@ -217,7 +197,6 @@ class AuthController extends Controller
                 return $lista;
             }
         } catch (Throwable) {
-            // Fallback para ambientes de teste sem tabelas criadas
         }
 
         return [

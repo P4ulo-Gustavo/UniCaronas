@@ -39,7 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.uniToast = showToast;
 
-    // Sistema de Modais / Bottom Sheets sobrepostos
     function openModal(modalId) {
         document.querySelectorAll('.uni-modal-backdrop.is-open').forEach((openEl) => {
             if (openEl.id !== `modal-${modalId}`) {
@@ -99,7 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Alternância de Papel: Passageiro / Condutor (RF11)
     const roleButtons = document.querySelectorAll('[data-role-switch]');
     const viewPassageiro = document.getElementById('view-passageiro');
     const viewCondutor = document.getElementById('view-condutor');
@@ -140,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => setRoleMode(btn.dataset.roleSwitch));
     });
 
-    // Busca por Filtros Avançados (RF04 - img-001.png)
     const rideCards = Array.from(document.querySelectorAll('[data-ride-card]'));
     const searchForm = document.getElementById('form-busca-caronas');
     const searchGenderInput = document.getElementById('input-rotina-genero');
@@ -226,7 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderRideList();
 
-    // Detalhes da Carona & Solicitação de Vaga (RF05)
     rideCards.forEach((card) => {
         card.addEventListener('click', () => {
             const modal = document.getElementById('modal-detalhes-carona');
@@ -246,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('detalhe-origem').textContent = card.dataset.origem || '';
             document.getElementById('detalhe-destino').textContent = card.dataset.destino || '';
             document.getElementById('detalhe-veiculo').textContent = card.dataset.veiculo || '';
-            document.getElementById('detalhe-vagas').textContent = `${card.dataset.vagas} vagas disponíveis (máx. 4 · RN06)`;
+            document.getElementById('detalhe-vagas').textContent = `${card.dataset.vagas} vagas disponíveis (máx. 4)`;
             document.getElementById('detalhe-preco').textContent = `R$ ${card.dataset.preco}`;
 
             openModal('detalhes-carona');
@@ -273,7 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Aceitar / Recusar Solicitações no Modo Condutor (img-002.png - RF05 & RN06)
     const pendingCounterEl = document.getElementById('condutor-solicitacoes-contador');
     const driverSeatsEl = document.getElementById('condutor-vagas-fixas');
     let occupiedSeats = 2;
@@ -302,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const studentName = card.dataset.studentName || 'Estudante';
 
             if (action === 'accept' && occupiedSeats >= totalSeats) {
-                showToast('Limite de vagas atingido (RN06)', 'O veículo já possui 4 vagas fixas preenchidas.', 'warning');
+                showToast('Limite de vagas atingido', 'O veículo já possui 4 vagas fixas preenchidas.', 'warning');
                 return;
             }
 
@@ -337,7 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Modal Criar Rota Fixa (img-004.png - RF03, RN02, RN06)
     document.querySelectorAll('[data-routine-day]').forEach((dayBtn) => {
         dayBtn.addEventListener('click', () => {
             dayBtn.classList.toggle('is-selected');
@@ -377,7 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Modal Editar Contrato Coletivo
     const formEditarRota = document.getElementById('form-editar-rota');
     const editarVagasSelect = document.getElementById('editar-rota-vagas');
     const editarValorInput = document.getElementById('editar-rota-valor');
@@ -440,7 +433,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Modal Cadastrar Veículo & Meus Veículos (img-005.png & img-006.png - RF02)
     const crlvInput = document.getElementById('input-crlv-arquivo');
     const crlvLabelTitle = document.getElementById('crlv-label-titulo');
     const crlvLabelSub = document.getElementById('crlv-label-sub');
@@ -456,7 +448,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Abas em Minhas Viagens (Agendadas, Realizadas, Canceladas - img-003.png & RF08)
     const tripTabBtns = document.querySelectorAll('[data-trip-tab]');
     const tripPanels = document.querySelectorAll('[data-trip-panel]');
 
@@ -478,7 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Botão de Segurança (RF10)
     const btnAcionarSeguranca = document.getElementById('btn-confirmar-emergencia');
     if (btnAcionarSeguranca) {
         btnAcionarSeguranca.addEventListener('click', () => {
@@ -491,10 +481,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Avaliação de 1 a 5 estrelas (RF07 & RN04)
     let selectedStars = 5;
     const starBtns = document.querySelectorAll('[data-rating-star]');
-    const ratingWarningBox = document.getElementById('rn04-warning-box');
+    const ratingWarningBox = document.getElementById('rating-warning-box');
 
     function updateStarUI(stars) {
         selectedStars = stars;
@@ -532,7 +521,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Alternar visibilidade de senha (Login e Cadastro)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const targetId = btn.dataset.togglePassword;
@@ -550,7 +538,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*(edu\.br|ufes\.br|uvv\.br|ucl\.br)$/i.test(email.trim());
     }
 
-    // Login Institucional (RF01 & RN01 — interface pronta para integração SQL)
     const formLogin = document.getElementById('form-login-institucional');
     const loginEmailInput = document.getElementById('login-email');
     const loginSenhaInput = document.getElementById('login-senha');
@@ -566,10 +553,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             if (isInstitutionalEmail(val)) {
-                loginEmailFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido (RN01).';
+                loginEmailFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido.';
                 loginEmailFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#1f5c42]';
             } else {
-                loginEmailFeedback.textContent = 'Use um e-mail acadêmico institucional válido (RF01).';
+                loginEmailFeedback.textContent = 'Use um e-mail acadêmico institucional válido.';
                 loginEmailFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#b84221]';
             }
         });
@@ -582,7 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!isInstitutionalEmail(emailVal)) {
                 event.preventDefault();
-                showToast('E-mail institucional inválido (RF01)', 'Informe um e-mail acadêmico válido para acessar.', 'danger');
+                showToast('E-mail institucional inválido', 'Informe um e-mail acadêmico válido para acessar.', 'danger');
                 loginEmailInput?.focus();
                 return;
             }
@@ -607,7 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Validação de Cadastro Institucional (RF01 & RN01 — pronto para INSERT SQL)
     const formCadastro = document.getElementById('form-cadastro-institucional');
     const emailInstInput = document.getElementById('cadastro-email-institucional');
     const emailInstFeedback = document.getElementById('email-institucional-feedback');
@@ -660,10 +646,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             if (isInstitutionalEmail(val)) {
-                emailInstFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido (RN01 validada).';
+                emailInstFeedback.textContent = '✓ Domínio acadêmico institucional reconhecido.';
                 emailInstFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#1f5c42]';
             } else {
-                emailInstFeedback.textContent = 'Apenas e-mails institucionais são permitidos no UniCaronas (RF01).';
+                emailInstFeedback.textContent = 'Apenas e-mails institucionais são permitidos no UniCaronas.';
                 emailInstFeedback.className = 'mt-1.5 text-[11.5px] font-semibold text-[#b84221]';
             }
         });
@@ -679,12 +665,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!nomeVal) {
                 event.preventDefault();
-                showToast('Informe seu nome completo', 'O campo nome é obrigatório na tabela usuario.', 'warning');
+                showToast('Informe seu nome completo', 'O campo nome é obrigatório.', 'warning');
                 return;
             }
             if (!isInstitutionalEmail(emailVal)) {
                 event.preventDefault();
-                showToast('E-mail não institucional recusado (RF01)', 'Informe um endereço acadêmico válido.', 'danger');
+                showToast('E-mail não institucional recusado', 'Informe um endereço acadêmico válido.', 'danger');
                 emailInstInput?.focus();
                 return;
             }
@@ -702,7 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (toggleCondutorFields?.checked && cnhVal.length < 11) {
                 event.preventDefault();
-                showToast('CNH incompleta (RF02)', 'Informe os 11 dígitos da CNH para atuar como condutor.', 'warning');
+                showToast('CNH incompleta', 'Informe os 11 dígitos da CNH para atuar como condutor.', 'warning');
                 document.getElementById('cadastro-cnh')?.focus();
             }
         });

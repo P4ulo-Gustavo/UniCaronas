@@ -3,7 +3,6 @@
 @section('title', 'UniCaronas — Meu perfil')
 
 @section('content')
-    {{-- Cabeçalho Superior (reconstruído 1:1 do fundo das telas img-005.png e img-006.png) --}}
     <header class="flex items-start justify-between gap-4">
         <div>
             <p class="uni-eyebrow">CONTA E SEGURANÇA</p>
@@ -25,7 +24,6 @@
 
     <div class="mt-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
         <div class="space-y-4 lg:col-span-5">
-            {{-- Card de Identificação do Estudante (fiel ao topo de img-005.png) --}}
             <section class="uni-card p-5" aria-label="Identificação do estudante">
                 <div class="flex items-center gap-3.5">
                     <div class="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[16px] bg-[#ead8cc] text-[17px] font-bold text-[#7c4d34]">
@@ -47,7 +45,6 @@
                 </div>
             </section>
 
-            {{-- Card Verde Escuro de Métricas: Avaliação | Caronas | Sinalizações (fiel ao img-005.png) --}}
             <section class="uni-hero-passenger p-5 text-white" aria-label="Indicadores de conduta e reputação">
                 <div class="grid grid-cols-3 text-center">
                     <div class="border-r border-white/12 pr-2">
@@ -73,11 +70,9 @@
             </section>
         </div>
 
-        {{-- Opções de Gestão de Condutor, Veículos e Dados Institucionais --}}
         <div class="mt-6 space-y-3.5 lg:col-span-7 lg:mt-0">
             <h2 class="text-[16.5px] font-bold text-[#121d17]">Perfil de condutor e documentos</h2>
 
-            {{-- Abrir Janela Sobreposta "Meus veículos" (img-005.png) --}}
             <button type="button"
                     data-open-modal="meus-veiculos"
                     class="uni-card flex w-full items-center gap-3.5 p-4 text-left transition hover:border-[#b8d0c1]">
@@ -101,7 +96,6 @@
                 </svg>
             </button>
 
-            {{-- Abrir Janela Sobreposta "Cadastrar veículo" (img-006.png) --}}
             <button type="button"
                     data-open-modal="cadastrar-veiculo"
                     class="uni-card flex w-full items-center gap-3.5 p-4 text-left transition hover:border-[#b8d0c1]">
@@ -119,10 +113,9 @@
                 </svg>
             </button>
 
-            {{-- Dados Acadêmicos e Endereço de Sincronização (Entidade Usuário) --}}
             <div class="uni-card p-4">
                 <div class="flex items-center justify-between">
-                    <p class="text-[11px] font-bold tracking-wider uppercase text-[#8b9690]">Dados Institucionais (RF01 / RN01)</p>
+                    <p class="text-[11px] font-bold tracking-wider uppercase text-[#8b9690]">Dados Institucionais</p>
                     <span class="rounded-full bg-[#edf5e7] px-2.5 py-0.5 text-[10.5px] font-bold text-[#1f5c42]">CNH {{ $usuario['num_cnh'] }}</span>
                 </div>
 

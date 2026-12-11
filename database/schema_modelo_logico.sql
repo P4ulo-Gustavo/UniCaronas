@@ -1,5 +1,3 @@
-
--- 1. Tabela instituicao
 CREATE TABLE instituicao (
     id_instituicao INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
@@ -18,7 +16,6 @@ CREATE TABLE instituicao (
     cep CHAR(8) NOT NULL
 );
 
--- 2. Tabela curso
 CREATE TABLE curso (
     id_curso INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome_curso VARCHAR(100) NOT NULL,
@@ -31,7 +28,6 @@ CREATE TABLE curso (
         ON UPDATE CASCADE
 );
 
--- 3. Tabela usuario
 CREATE TABLE usuario (
     id_usuario INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
@@ -57,7 +53,6 @@ CREATE TABLE usuario (
         ON UPDATE CASCADE
 );
 
--- 4. Tabela passageiro (Especialização 1:1 de usuario)
 CREATE TABLE passageiro (
     id_passageiro INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL UNIQUE,
@@ -68,7 +63,6 @@ CREATE TABLE passageiro (
         ON UPDATE CASCADE
 );
 
--- 5. Tabela motorista (Especialização 1:1 de usuario)
 CREATE TABLE motorista (
     id_motorista INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     num_cnh VARCHAR(11) NOT NULL UNIQUE,
@@ -80,7 +74,6 @@ CREATE TABLE motorista (
         ON UPDATE CASCADE
 );
 
--- 6. Tabela veiculo
 CREATE TABLE veiculo (
     id_carro INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     fabricante VARCHAR(50) NOT NULL,
@@ -96,7 +89,6 @@ CREATE TABLE veiculo (
         ON UPDATE CASCADE
 );
 
--- 7. Tabela contrato_coletivo
 CREATE TABLE contrato_coletivo (
     id_contrato INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     vagas_disponiveis INT NOT NULL,
@@ -111,7 +103,6 @@ CREATE TABLE contrato_coletivo (
         ON UPDATE CASCADE
 );
 
--- 8. Tabela contrato_individual
 CREATE TABLE contrato_individual (
     id_contrato_individual INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     data_contratacao DATE NOT NULL,
@@ -131,7 +122,6 @@ CREATE TABLE contrato_individual (
         ON UPDATE CASCADE
 );
 
--- 9. Tabela carona
 CREATE TABLE carona (
     id_carona INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     data DATE NOT NULL,

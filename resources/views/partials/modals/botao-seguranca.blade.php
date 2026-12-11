@@ -1,11 +1,10 @@
-{{-- Janela Sobreposta: Botão de Segurança (RF10) --}}
 <div id="modal-botao-seguranca" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-seguranca" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
 
         <div class="mt-4 flex items-start justify-between gap-3">
             <div>
-                <p class="text-[11px] font-bold tracking-[0.08em] uppercase text-[#b84221]">PROTEÇÃO EM TEMPO REAL · RF10</p>
+                <p class="text-[11px] font-bold tracking-[0.08em] uppercase text-[#b84221]">PROTEÇÃO EM TEMPO REAL</p>
                 <h2 id="titulo-modal-seguranca" class="mt-0.5 text-[22px] font-bold tracking-[-0.015em] text-[#121d17]">
                     Botão de Segurança
                 </h2>

@@ -14,7 +14,6 @@
 </head>
 <body class="bg-[#f8faf8] text-[#121d17] antialiased selection:bg-[#d7ef8f] selection:text-[#153f2e]">
     <div class="min-h-dvh lg:flex">
-        {{-- Sidebar Responsiva para Desktop (oculta no Mobile para manter fidelidade 1:1 ao protótipo) --}}
         <aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-[272px] lg:flex-col lg:border-r lg:border-[#e4eae6] lg:bg-white lg:px-5 lg:py-7">
             <a href="{{ route('home') }}" class="flex items-center gap-3 px-2">
                 <span class="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#153f2e] text-[#d7ef8f] shadow-xs">
@@ -99,7 +98,6 @@
             @endif
         </aside>
 
-        {{-- Área Principal Responsiva --}}
         <div class="flex-1 lg:pl-[272px]">
             <main class="mx-auto w-full max-w-[460px] px-5 pt-5 pb-28 sm:max-w-[540px] lg:max-w-[1040px] lg:px-10 lg:pt-8 lg:pb-12">
                 @if(session('sucesso'))
@@ -130,7 +128,6 @@
         </div>
     </div>
 
-    {{-- Barra de Navegação Inferior (Mobile — exatamente como nos protótipos do PDF) --}}
     <nav class="uni-bottom-nav lg:hidden" aria-label="Navegação inferior mobile">
         <div class="mx-auto grid max-w-[460px] grid-cols-3 px-2 pt-2.5 pb-2.5">
             <a href="{{ route('home') }}"
@@ -161,13 +158,11 @@
         </div>
     </nav>
 
-    {{-- Modais / Janelas Sobrepostas Globais --}}
     @include('partials.modals.meus-veiculos', ['veiculos' => $veiculos ?? []])
     @include('partials.modals.cadastrar-veiculo')
     @include('partials.modals.notificacoes', ['notificacoes' => $notificacoes ?? []])
     @stack('modals')
 
-    {{-- Container de Feedbacks / Toasts --}}
     <div id="uni-toast-container" class="pointer-events-none fixed top-4 right-4 left-4 z-[80] mx-auto flex max-w-[420px] flex-col gap-2 sm:left-auto"></div>
 </body>
 </html>

@@ -1,4 +1,3 @@
-{{-- Janela Sobreposta: Busca por Filtros (fiel ao img-001.png, pág. 10) --}}
 <div id="modal-filtros" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-filtros" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
@@ -21,7 +20,6 @@
             </button>
         </div>
 
-        {{-- Horário de partida --}}
         <div class="mt-6">
             <p class="text-[13px] font-semibold text-[#1e2b24]">Horário de partida</p>
             <div class="mt-2.5 flex items-center gap-3">
@@ -47,7 +45,6 @@
             </div>
         </div>
 
-        {{-- Avaliação mínima --}}
         <div class="mt-5">
             <p class="text-[13px] font-semibold text-[#1e2b24]">Avaliação mínima</p>
             <div class="mt-2.5 flex flex-wrap gap-2">
@@ -81,7 +78,6 @@
             </div>
         </div>
 
-        {{-- Gênero do condutor --}}
         @php($generoAtual = $filtrosBusca['genero'] ?? 'Sem preferência')
         <div class="mt-5">
             <p class="text-[13px] font-semibold text-[#1e2b24]">Gênero do condutor</p>

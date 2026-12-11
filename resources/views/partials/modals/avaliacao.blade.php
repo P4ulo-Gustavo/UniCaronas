@@ -1,11 +1,10 @@
-{{-- Janela Sobreposta: Avaliação entre Passageiro e Motorista (RF07 & RN04) --}}
 <div id="modal-avaliacao" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-avaliacao" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
 
         <div class="mt-4 flex items-start justify-between gap-3">
             <div>
-                <p class="uni-eyebrow">CICLO DE VIAGEM CONCLUÍDO · RF07</p>
+                <p class="uni-eyebrow">CICLO DE VIAGEM CONCLUÍDO</p>
                 <h2 id="titulo-modal-avaliacao" class="mt-0.5 text-[22px] font-bold tracking-[-0.015em] text-[#121d17]">
                     Avaliar viagem
                 </h2>
@@ -25,7 +24,6 @@
             Como foi sua experiência na carona com <strong id="avaliacao-nome-alvo" class="font-bold text-[#121d17]">Carlos Mendes</strong> e demais participantes?
         </p>
 
-        {{-- Seletor de 1 a 5 Estrelas --}}
         <div class="mt-5 flex items-center justify-center gap-3 rounded-[18px] bg-[#f8faf8] py-4">
             @for($s = 1; $s <= 5; $s++)
                 <button type="button"
@@ -39,8 +37,8 @@
             @endfor
         </div>
 
-        <div id="rn04-warning-box" class="mt-3 hidden rounded-[14px] bg-[#fff4e6] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#8a6236]">
-            <strong>Atenção (RN04):</strong> usuários que atingirem avaliações inferiores a 3 estrelas em suas 5 últimas caronas passam por análise administrativa.
+        <div id="rating-warning-box" class="mt-3 hidden rounded-[14px] bg-[#fff4e6] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#8a6236]">
+            <strong>Atenção:</strong> usuários que atingirem avaliações inferiores a 3 estrelas em suas 5 últimas caronas passam por análise administrativa.
         </div>
 
         <div class="mt-4">

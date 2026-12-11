@@ -14,7 +14,6 @@
 </head>
 <body class="min-h-dvh bg-[#f8faf8] text-[#121d17] antialiased selection:bg-[#d7ef8f] selection:text-[#153f2e]">
     <div class="min-h-dvh lg:grid lg:grid-cols-12">
-        {{-- Painel Institucional Lateral (Desktop — seguindo a estética verde escura do UniCaronas) --}}
         <aside class="hidden lg:sticky lg:top-0 lg:col-span-5 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:bg-[#153f2e] lg:p-10 lg:text-white">
             <div>
                 <a href="{{ route('login') }}" class="inline-flex items-center gap-3.5">
@@ -31,7 +30,7 @@
 
                 <div class="mt-12">
                     <p class="text-[11px] font-semibold tracking-[0.09em] uppercase text-[#d7ef8f]">
-                        EXCLUSIVIDADE ACADÊMICA · RN01
+                        EXCLUSIVIDADE ACADÊMICA
                     </p>
                     <h2 class="mt-2 text-[32px] leading-[1.18] font-bold tracking-[-0.02em] text-white">
                         Caronas seguras entre universitários da sua instituição.
@@ -54,7 +53,7 @@
                         <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#d7ef8f] text-[13px] font-bold text-[#153f2e]">⇄</span>
                         <div>
                             <p class="text-[14px] font-bold text-white">Passageiro ou Condutor</p>
-                            <p class="mt-0.5 text-[12.5px] text-white/70">Alterne sua atuação a qualquer momento com a mesma conta acadêmica (RF11).</p>
+                            <p class="mt-0.5 text-[12.5px] text-white/70">Alterne sua atuação a qualquer momento com a mesma conta acadêmica.</p>
                         </div>
                     </div>
                 </div>
@@ -66,7 +65,6 @@
             </div>
         </aside>
 
-        {{-- Área Principal do Formulário (Mobile-First idêntico ao restante do app) --}}
         <main class="lg:col-span-7 lg:flex lg:items-start lg:justify-center lg:py-10">
             <div class="mx-auto w-full max-w-[460px] px-5 pt-6 pb-12 sm:max-w-[520px] lg:max-w-[600px] lg:px-8">
                 @yield('content')
@@ -76,7 +74,6 @@
 
     @stack('modals')
 
-    {{-- Container de Feedbacks / Toasts --}}
     <div id="uni-toast-container" class="pointer-events-none fixed top-4 right-4 left-4 z-[80] mx-auto flex max-w-[420px] flex-col gap-2 sm:left-auto"></div>
 </body>
 </html>

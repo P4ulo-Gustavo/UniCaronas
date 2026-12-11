@@ -1,4 +1,3 @@
-{{-- Janela Sobreposta: Editar Contrato Coletivo --}}
 <div id="modal-editar-rota" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-editar-rota" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>

@@ -1,4 +1,3 @@
-{{-- Janela Sobreposta: Meus Veículos (fiel ao img-005.png, pág. 14) --}}
 <div id="modal-meus-veiculos" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-meus-veiculos" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
@@ -21,7 +20,6 @@
             </button>
         </div>
 
-        {{-- Contador de Veículos Cadastrados --}}
         <div class="mt-5 flex items-center gap-3.5 rounded-[16px] bg-[#f0f4f1] p-3.5">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-white text-[#225e43] shadow-2xs">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95">
@@ -38,12 +36,10 @@
             </div>
         </div>
 
-        {{-- Lista de Veículos Salvos --}}
         <div id="lista-meus-veiculos" class="mt-3.5 space-y-3">
             @forelse($veiculos as $veiculo)
                 <div data-vehicle-item="1" class="rounded-[20px] border border-[#dce3df] bg-white p-3.5">
                     <div class="flex gap-3.5">
-                        {{-- Miniatura e Placa --}}
                         <div class="flex w-[108px] shrink-0 flex-col items-center justify-center rounded-[14px] bg-[#e3eae6] px-2 py-4">
                             <svg class="h-8 w-8 text-[#225e43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14v-5l-2-5H7L5 12v5zm0 0v2m14-2v2M7.5 14.5h.01M16.5 14.5h.01M6 12h12" />
@@ -53,7 +49,6 @@
                             </span>
                         </div>
 
-                        {{-- Dados e Ações --}}
                         <div class="min-w-0 flex-1 py-0.5">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @if($veiculo['validado'])
@@ -77,7 +72,7 @@
 
                             <div class="mt-3 flex flex-wrap gap-2">
                                 <button type="button"
-                                        onclick="window.uniToast('Documentação em dia', 'CRLV 2026 e CNH validados e regulares (RF02).')"
+                                        onclick="window.uniToast('Documentação em dia', 'CRLV 2026 e CNH validados e regulares.')"
                                         class="rounded-[10px] border border-[#dce3df] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#1e2b24] transition hover:bg-[#f4f7f5]">
                                     Documentos
                                 </button>
@@ -102,7 +97,6 @@
             @endforelse
         </div>
 
-        {{-- Status de Regularidade do Condutor --}}
         @if(($usuario['id_motorista'] ?? null) !== null && count($veiculos) > 0)
             <div class="mt-3.5 flex items-center gap-3 rounded-[16px] bg-[#edf5e7] px-4 py-3.5">
                 <svg class="h-5 w-5 shrink-0 text-[#225e43]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -122,7 +116,6 @@
             </div>
         @endif
 
-        {{-- Botão Tracejado: Adicionar Outro Veículo --}}
         <button type="button"
                 data-open-modal="cadastrar-veiculo"
                 class="mt-4 flex h-[50px] w-full items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-dashed border-[#8eb09b] bg-transparent text-[13.5px] font-bold text-[#1f5c42] transition hover:bg-[#f2f7f3]">

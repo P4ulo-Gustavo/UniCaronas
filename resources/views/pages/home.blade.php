@@ -3,7 +3,6 @@
 @section('title', 'UniCaronas — Início')
 
 @section('content')
-    {{-- Cabeçalho Superior (fiel à Tela Inicial - Passageiro do PDF) --}}
     <header id="header-home-passageiro" class="flex items-start justify-between gap-4">
         <div>
             <p class="uni-eyebrow">QUINTA, 12 DE JUNHO</p>
@@ -23,7 +22,6 @@
         </button>
     </header>
 
-    {{-- Toggle de Alternância de Papel: Passageiro / Condutor (RF11) --}}
     <div class="mt-5 lg:max-w-[420px]">
         <div class="uni-role-toggle" role="tablist" aria-label="Alternar modo de atuação">
             <button type="button"
@@ -43,12 +41,8 @@
         </div>
     </div>
 
-    {{-- ===================================================================== --}}
-    {{-- VISÃO 1: TELA INICIAL - PASSAGEIRO (img-000.png)                      --}}
-    {{-- ===================================================================== --}}
     <div id="view-passageiro" class="mt-5 {{ $modoInicial === 'condutor' ? 'hidden' : '' }}">
         <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-            {{-- Card Verde Escuro: "Qual é sua rotina?" --}}
             <section class="uni-hero-passenger p-5 text-white lg:sticky lg:top-8 lg:col-span-5" aria-label="Pesquisa de rotina">
                 <form id="form-busca-caronas"
                       method="GET"
@@ -77,7 +71,6 @@
                         </div>
                     </div>
 
-                    {{-- Origem e Destino com Linha Tracejada --}}
                     <div class="mt-5 flex items-stretch gap-3.5 pl-1">
                         <div class="flex flex-col items-center py-1.5">
                             <span class="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full bg-[#d7ef8f]">
@@ -116,7 +109,6 @@
 
                     <div class="my-4 border-t border-white/10"></div>
 
-                    {{-- Barra de Ações do Card (Dias/Horário, Filtros e Busca) --}}
                     <div class="flex items-center gap-2.5">
                         <button type="button"
                                 data-open-modal="filtros"
@@ -157,7 +149,6 @@
                 </form>
             </section>
 
-            {{-- Lista "Rotas para o semestre" --}}
             <section class="mt-7 lg:col-span-7 lg:mt-0" aria-label="Rotas compatíveis para o semestre">
                 <div class="flex items-end justify-between gap-3">
                     <div>
@@ -209,7 +200,6 @@
                                  class="uni-card p-[18px] transition hover:border-[#b8d0c1] hover:shadow-sm {{ $carona['destaque_inicial'] ? '' : 'hidden' }}"
                                  role="button"
                                  tabindex="0">
-                            {{-- Topo do Card: Avatar + Nome/Avaliação + Horário --}}
                             <div class="flex items-center gap-3.5">
                                 <div class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[14px] text-[15px] font-semibold"
                                      style="background-color: {{ $carona['avatar_bg'] }}; color: {{ $carona['avatar_cor'] }};">
@@ -233,7 +223,6 @@
                                 </span>
                             </div>
 
-                            {{-- Tag da Rota Fixa --}}
                             <div class="mt-3.5">
                                 <span class="inline-flex items-center gap-1.5 rounded-[8px] bg-[#f0f4e6] px-2.5 py-1 text-[11.5px] font-semibold text-[#335c45]">
                                     <svg class="h-3.5 w-3.5 text-[#335c45]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -244,7 +233,6 @@
                                 </span>
                             </div>
 
-                            {{-- Pontos de Embarque e Desembarque --}}
                             <div class="mt-3.5 flex items-stretch gap-3 pl-1">
                                 <div class="flex flex-col items-center py-1">
                                     <span class="h-[9px] w-[9px] rounded-full border-2 border-[#2b694e] bg-white"></span>
@@ -259,7 +247,6 @@
 
                             <div class="my-3.5 border-t border-[#eef2ef]"></div>
 
-                            {{-- Rodapé: Vagas e Valor de Rateio --}}
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-1.5 text-[13px] font-medium text-[#6e7b74]">
                                     <svg class="h-4 w-4 text-[#6e7b74]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
@@ -298,13 +285,9 @@
         </div>
     </div>
 
-    {{-- ===================================================================== --}}
-    {{-- VISÃO 2: PERFIL DE CONDUTOR (img-002.png)                             --}}
-    {{-- ===================================================================== --}}
     <div id="view-condutor" class="mt-5 {{ $modoInicial === 'condutor' ? '' : 'hidden' }}">
         <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
             <div class="space-y-3.5 lg:col-span-5">
-                {{-- Card Verde Principal: Rota Fixa do Semestre --}}
                 @if($rotaCondutor)
                     <section class="uni-hero-driver p-[22px] text-white" aria-label="Rota fixa cadastrada pelo condutor">
                         <div class="flex h-12 w-12 items-center justify-center rounded-[15px] bg-[#d8ef93] text-[#153f2e]">
@@ -327,7 +310,6 @@
 
                         <div class="my-4 border-t border-white/12"></div>
 
-                        {{-- Métricas: Recorrência | Vagas Fixas | Saída --}}
                         <div class="grid grid-cols-3">
                             <div class="border-r border-white/12 pr-3">
                                 <p class="text-[16px] font-bold text-white">{{ $rotaCondutor['recorrencia'] }}</p>
@@ -375,7 +357,6 @@
                     </section>
                 @endif
 
-                {{-- Atalho "Criar nova rota fixa" --}}
                 <button type="button"
                         data-open-modal="criar-rota"
                         class="uni-card flex w-full items-center gap-3.5 p-4 text-left transition hover:border-[#b8d0c1]">
@@ -393,7 +374,6 @@
                     </svg>
                 </button>
 
-                {{-- Lista de Contratos Coletivos do Condutor (Editar / Excluir) --}}
                 @if(count($contratosCondutor) > 0)
                     <section class="uni-card p-4" aria-label="Meus contratos coletivos">
                         <div class="flex items-center justify-between">
@@ -452,7 +432,6 @@
                 @endif
             </div>
 
-            {{-- Seção "Solicitações" --}}
             <section class="mt-7 lg:col-span-7 lg:mt-0" aria-label="Solicitações de carona pendentes">
                 <h2 class="text-[18px] font-bold text-[#121d17]">Solicitações</h2>
                 <p id="condutor-solicitacoes-contador" class="mt-0.5 text-[13px] text-[#7a867f]">

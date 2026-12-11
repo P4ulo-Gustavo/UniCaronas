@@ -6,11 +6,6 @@ use Illuminate\Support\Facades\DB;
 
 class Users implements Auth
 {
-    /**
-     * Autentica um usuário por e-mail institucional e senha usando SQL puro.
-     *
-     * @return array<string, mixed>|null
-     */
     public function login(string $email, string $senha): ?array
     {
         $sql = 'SELECT u.id_usuario, u.nome, u.email_institucional, u.senha,
@@ -41,11 +36,6 @@ class Users implements Auth
         return $dados;
     }
 
-    /**
-     * Cadastra um novo usuário, vincula como passageiro e opcionalmente como motorista.
-     *
-     * @param  array<string, mixed>  $dados
-     */
     public function cadastro(array $dados): int
     {
         $sqlCurso = 'SELECT c.id_curso
@@ -102,11 +92,6 @@ class Users implements Auth
         return $idUsuario;
     }
 
-    /**
-     * Consulta 1: Lê os dados completos do próprio usuário (sem a senha).
-     *
-     * @return array<string, mixed>|null
-     */
     public function lerPropriosDados(int $idUsuario): ?array
     {
         $sql = 'SELECT u.id_usuario, u.nome, u.idade, u.email_institucional, u.telefone,
@@ -130,11 +115,6 @@ class Users implements Auth
         return (array) $usuario;
     }
 
-    /**
-     * Consulta 2: Busca rotas de carona disponíveis com motorista, instituição e veículo.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function lerCaronasBuscadas(string $origem = '', string $destino = '', string $sexo = ''): array
     {
         $sql = 'SELECT cc.id_contrato, cc.origem, cc.destino, cc.vagas_disponiveis,
@@ -181,11 +161,6 @@ class Users implements Auth
         return $lista;
     }
 
-    /**
-     * Consulta 3: Histórico de caronas contratadas por um passageiro.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function historicoViagensPassageiro(int $idUsuario): array
     {
         $sql = "SELECT ca.id_carona, ca.data, ca.realizado, ca.total_percorrido,
@@ -211,11 +186,6 @@ class Users implements Auth
         return $lista;
     }
 
-    /**
-     * Atualiza os dados cadastrais da conta do usuário (e opcionalmente senha e CNH).
-     *
-     * @param  array<string, mixed>  $dados
-     */
     public function atualizarConta(int $idUsuario, array $dados): int
     {
         $cep = str_replace('-', '', (string) $dados['cep']);
@@ -270,9 +240,6 @@ class Users implements Auth
         return $linhas;
     }
 
-    /**
-     * Exclui a conta do usuário e seus registros dependentes respeitando ON DELETE RESTRICT.
-     */
     public function excluirConta(int $idUsuario): int
     {
         $motorista = DB::selectOne(

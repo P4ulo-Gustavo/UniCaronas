@@ -6,11 +6,6 @@ use Illuminate\Support\Facades\DB;
 
 class Motorista extends Users
 {
-    /**
-     * Cadastra um novo veículo para o motorista.
-     *
-     * @param  array<string, mixed>  $dados
-     */
     public function cadastrarVeiculo(int $idMotorista, array $dados): int
     {
         $sql = 'INSERT INTO veiculo (fabricante, modelo, cor, placa, ano, id_motorista)
@@ -28,11 +23,6 @@ class Motorista extends Users
         return (int) DB::getPdo()->lastInsertId();
     }
 
-    /**
-     * Consulta 7: Lista os veículos cadastrados de um motorista.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function lerVeiculos(int $idMotorista): array
     {
         $sql = 'SELECT v.id_carro, v.fabricante, v.modelo, v.cor, v.placa, v.ano,
@@ -53,11 +43,6 @@ class Motorista extends Users
         return $lista;
     }
 
-    /**
-     * Consulta 3: Lista as caronas ofertadas/dadas por um motorista.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function lerCaronasDadas(int $idMotorista): array
     {
         $sql = "SELECT ca.id_carona, ca.data, ca.realizado, ca.total_percorrido,
@@ -84,9 +69,6 @@ class Motorista extends Users
         return $lista;
     }
 
-    /**
-     * Exclui um veículo pertencente ao motorista.
-     */
     public function excluirVeiculo(int $idMotorista, int $idCarro): int
     {
         return DB::delete(
@@ -95,12 +77,6 @@ class Motorista extends Users
         );
     }
 
-    /**
-     * Disponibiliza uma nova carona (cria contrato coletivo e carona).
-     *
-     * @param  array<string, mixed>  $dados
-     * @return array{id_contrato: int, id_carona: int}
-     */
     public function disponibilizarCarona(int $idMotorista, array $dados): array
     {
         $sqlContrato = 'INSERT INTO contrato_coletivo (
@@ -135,11 +111,6 @@ class Motorista extends Users
         ];
     }
 
-    /**
-     * Lista todos os contratos coletivos lançados pelo motorista.
-     *
-     * @return list<array<string, mixed>>
-     */
     public function lerContratosColetivos(int $idMotorista): array
     {
         $sql = "SELECT cc.id_contrato, cc.vagas_disponiveis, cc.valor_total_estimado,
@@ -178,11 +149,6 @@ class Motorista extends Users
         return $lista;
     }
 
-    /**
-     * Atualiza os dados de um contrato coletivo pertencente ao motorista.
-     *
-     * @param  array<string, mixed>  $dados
-     */
     public function atualizarContratoColetivo(int $idMotorista, int $idContrato, array $dados): bool
     {
         $contrato = DB::selectOne(
@@ -228,9 +194,6 @@ class Motorista extends Users
         return true;
     }
 
-    /**
-     * Exclui um contrato coletivo do motorista e seus registros dependentes (ON DELETE RESTRICT).
-     */
     public function excluirContratoColetivo(int $idMotorista, int $idContrato): int
     {
         $contrato = DB::selectOne(

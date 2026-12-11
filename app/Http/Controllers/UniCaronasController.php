@@ -11,9 +11,6 @@ use Throwable;
 
 class UniCaronasController extends Controller
 {
-    /**
-     * Renderiza a Tela Inicial (Modo Passageiro e Modo Condutor) com dados reais do banco.
-     */
     public function index(Request $request): View
     {
         $modoInicial = $request->query('modo', 'passageiro') === 'condutor' ? 'condutor' : 'passageiro';
@@ -65,9 +62,6 @@ class UniCaronasController extends Controller
         ]);
     }
 
-    /**
-     * Salva um novo contrato coletivo e carona no banco de dados (Motorista::disponibilizarCarona).
-     */
     public function criarCarona(Request $request): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -105,9 +99,6 @@ class UniCaronasController extends Controller
             );
     }
 
-    /**
-     * Atualiza um contrato coletivo pertencente ao motorista autenticado via SQL puro.
-     */
     public function atualizarContratoColetivo(Request $request, int $idContrato): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -147,9 +138,6 @@ class UniCaronasController extends Controller
             ->with('sucesso', 'Contrato coletivo #'.$idContrato.' atualizado com sucesso!');
     }
 
-    /**
-     * Exclui um contrato coletivo pertencente ao motorista autenticado via SQL puro.
-     */
     public function excluirContratoColetivo(int $idContrato): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -173,9 +161,6 @@ class UniCaronasController extends Controller
             ->with('sucesso', 'Contrato coletivo #'.$idContrato.' excluído com sucesso!');
     }
 
-    /**
-     * Renderiza a tela Minhas Viagens (Agendadas, Realizadas e Canceladas) com dados reais do banco.
-     */
     public function viagens(): View
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -274,9 +259,6 @@ class UniCaronasController extends Controller
         ]);
     }
 
-    /**
-     * Renderiza a tela Meu Perfil com os dados reais do banco.
-     */
     public function perfil(): View
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -289,9 +271,6 @@ class UniCaronasController extends Controller
         ]);
     }
 
-    /**
-     * Atualiza os dados cadastrais da conta do usuário autenticado via SQL puro.
-     */
     public function atualizarPerfil(Request $request): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -337,9 +316,6 @@ class UniCaronasController extends Controller
             ->with('sucesso', 'Dados da conta atualizados com sucesso!');
     }
 
-    /**
-     * Exclui permanentemente a conta do usuário autenticado via SQL puro.
-     */
     public function excluirPerfil(Request $request): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -354,9 +330,6 @@ class UniCaronasController extends Controller
             ->with('status', 'Sua conta foi excluída permanentemente.');
     }
 
-    /**
-     * Cadastra um novo veículo para o motorista autenticado via SQL puro.
-     */
     public function cadastrarVeiculo(Request $request): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -402,9 +375,6 @@ class UniCaronasController extends Controller
             ->with('sucesso', 'Veículo cadastrado com sucesso!');
     }
 
-    /**
-     * Exclui um veículo pertencente ao motorista autenticado via SQL puro.
-     */
     public function excluirVeiculo(int $idCarro): RedirectResponse
     {
         $usuario = $this->dadosUsuarioLogado();
@@ -428,11 +398,6 @@ class UniCaronasController extends Controller
             ->with('sucesso', 'Veículo excluído com sucesso!');
     }
 
-    /**
-     * Carrega os dados reais do usuário autenticado via SQL (Users::lerPropriosDados).
-     *
-     * @return array<string, mixed>
-     */
     private function dadosUsuarioLogado(): array
     {
         $sessao = session('usuario_logado', []);
@@ -491,11 +456,6 @@ class UniCaronasController extends Controller
         ];
     }
 
-    /**
-     * Lista todos os contratos coletivos cadastrados pelo condutor logado via SQL puro.
-     *
-     * @return list<array<string, mixed>>
-     */
     private function listarContratosDoCondutor(?int $idMotorista): array
     {
         if ($idMotorista === null) {
@@ -534,11 +494,6 @@ class UniCaronasController extends Controller
         return $lista;
     }
 
-    /**
-     * Lista rotas de carona disponíveis diretamente do banco via Users::lerCaronasBuscadas().
-     *
-     * @return list<array<string, mixed>>
-     */
     private function listarCaronasCompativeis(
         string $origem = '',
         string $destino = '',
@@ -593,11 +548,6 @@ class UniCaronasController extends Controller
         return $caronas;
     }
 
-    /**
-     * Lista os veículos reais do motorista logado via Motorista::lerVeiculos().
-     *
-     * @return list<array<string, mixed>>
-     */
     private function listarVeiculosCondutor(?int $idMotorista): array
     {
         if ($idMotorista === null) {
@@ -624,11 +574,6 @@ class UniCaronasController extends Controller
         return $veiculos;
     }
 
-    /**
-     * Gera notificações a partir das caronas agendadas do usuário via Users::historicoViagensPassageiro().
-     *
-     * @return list<array<string, mixed>>
-     */
     private function listarNotificacoes(int $idUsuario): array
     {
         $notificacoes = [];
@@ -649,9 +594,6 @@ class UniCaronasController extends Controller
         return $notificacoes;
     }
 
-    /**
-     * Extrai até duas iniciais de um nome completo.
-     */
     private function gerarIniciais(string $nome): string
     {
         $partes = array_values(array_filter(explode(' ', trim($nome))));

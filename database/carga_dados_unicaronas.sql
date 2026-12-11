@@ -1,20 +1,3 @@
--- ============================================================================
--- Script SQL de Carga Inicial de Dados - UniCaronas
--- Compatível com database/schema_modelo_logico.sql (MySQL 8+ / PostgreSQL)
---
--- Resumo da Carga:
---   - 5 instituições de ensino superior/técnico do Espírito Santo
---   - 15 cursos (3 por instituição)
---   - 50 usuários (exatamente 10 usuários por instituição)
---   - 15 motoristas (3 motoristas a cada 10 usuários por instituição)
---   - 50 passageiros (todos os 50 usuários podem atuar como passageiros - RF11)
---   - 18 veículos (todos os 15 motoristas possuem veículo; 3 possuem 2 veículos)
---   - 15 contratos coletivos (rotas semestrais ofertadas pelos motoristas)
---   - 30 contratos individuais (vínculos de passageiros com as rotas)
---   - 30 caronas (realizadas e agendadas vinculadas aos contratos coletivos)
--- ============================================================================
-
--- 1. Carga da tabela instituicao (5 instituições)
 INSERT INTO instituicao (
     id_instituicao, nome, cnpj, cod_inep, cod_mec, email, telefone, ativa,
     pais, uf, municipio, bairro, rua, num_residencia, cep
@@ -25,7 +8,6 @@ INSERT INTO instituicao (
 (4, 'IFES - Campus Vitória', '10838653000297', '32000004', '1004', 'contato@vitoria.ifes.edu.br', '(27) 3331-2110', TRUE, 'Brasil', 'ES', 'Vitória', 'Jucutuquara', 'Av. Vitória', '1729', '29040780'),
 (5, 'UCL - Faculdade do Centro Leste', '36401234000155', '32000005', '1005', 'secretaria@ucl.br', '(27) 3434-0100', TRUE, 'Brasil', 'ES', 'Serra', 'Manguinhos', 'Rodovia ES-010, Km 6', '100', '29173087');
 
--- 2. Carga da tabela curso (15 cursos, 3 por instituição)
 INSERT INTO curso (id_curso, nome_curso, ativo, id_instituicao) VALUES
 (1, 'Sistemas de Informação', TRUE, 1),
 (2, 'Engenharia Mecânica', TRUE, 1),
@@ -43,13 +25,10 @@ INSERT INTO curso (id_curso, nome_curso, ativo, id_instituicao) VALUES
 (14, 'Sistemas de Informação', TRUE, 5),
 (15, 'Análise e Desenvolvimento de Sistemas', TRUE, 5);
 
--- 3. Carga da tabela usuario (50 usuários: 10 por instituição)
--- Senha padrão de teste para todos os usuários (hash bcrypt Laravel de '12345678')
 INSERT INTO usuario (
     id_usuario, nome, idade, email_institucional, senha, telefone, sexo, matricula, ativo,
     pais, uf, municipio, bairro, rua, num_residencia, cep, id_curso
 ) VALUES
--- Instituição 1: IFES - Campus Serra (id_usuario 1 a 10)
 (1, 'Marcos Alves', 22, 'marcos.alves@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99812-4410', 'M', '202310492', TRUE, 'Brasil', 'ES', 'Serra', 'Laranjeiras', 'Residencial Alameda, Bloco B', '204', '29165010', 1),
 (2, 'Ana Souza', 20, 'ana.souza@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 98888-4321', 'F', '202312678', TRUE, 'Brasil', 'ES', 'Serra', 'Laranjeiras', 'Rua das Acácias', '45', '29165010', 2),
 (3, 'André Costa', 23, 'andre.costa@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99701-1122', 'M', '202210331', TRUE, 'Brasil', 'ES', 'Serra', 'Colina de Laranjeiras', 'Rua Monte Serrat', '180', '29167090', 1),
@@ -61,7 +40,6 @@ INSERT INTO usuario (
 (9, 'Rafael Santos', 21, 'rafael.santos@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99377-8899', 'M', '202311002', TRUE, 'Brasil', 'ES', 'Serra', 'Colina de Laranjeiras', 'Rua Mestre Álvaro', '210', '29167082', 2),
 (10, 'Juliana Castro', 19, 'juliana.castro@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99288-9900', 'F', '202410299', TRUE, 'Brasil', 'ES', 'Serra', 'Jardim Limoeiro', 'Rua São Pedro', '64', '29164140', 3),
 
--- Instituição 2: UFES - Campus Goiabeiras (id_usuario 11 a 20)
 (11, 'Carlos Mendes', 24, 'carlos.mendes@edu.ufes.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99911-2233', 'M', '202110987', TRUE, 'Brasil', 'ES', 'Vitória', 'Jardim da Penha', 'Rua Darcy Grijó', '140', '29060500', 4),
 (12, 'Mariana Rocha', 22, 'mariana.rocha@edu.ufes.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99821-3344', 'F', '202210445', TRUE, 'Brasil', 'ES', 'Vitória', 'Jardim Camburi', 'Rua Carlos Martins', '812', '29090060', 6),
 (13, 'Lucas Ferreira', 21, 'lucas.ferreira@edu.ufes.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99731-4455', 'M', '202310663', TRUE, 'Brasil', 'ES', 'Vitória', 'Mata da Praia', 'Av. Nicolau Von Schilgen', '220', '29065380', 5),
@@ -73,7 +51,6 @@ INSERT INTO usuario (
 (19, 'Sofia Carvalho', 20, 'sofia.carvalho@edu.ufes.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99281-9900', 'F', '202311876', TRUE, 'Brasil', 'ES', 'Vitória', 'Praia do Canto', 'Rua Aleixo Netto', '510', '29055260', 6),
 (20, 'Henrique Duarte', 21, 'henrique.duarte@edu.ufes.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99191-0011', 'M', '202311990', TRUE, 'Brasil', 'ES', 'Vitória', 'Jardim Camburi', 'Rua Filogônio Motta', '275', '29090320', 4),
 
--- Instituição 3: UVV - Universidade Vila Velha (id_usuario 21 a 30)
 (21, 'Pedro Henrique', 23, 'pedro.henrique@aluno.uvv.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99920-1122', 'M', '202230101', TRUE, 'Brasil', 'ES', 'Vila Velha', 'Itapuã', 'Av. Jair de Andrade', '310', '29101700', 7),
 (22, 'Carolina Vieira', 21, 'carolina.vieira@aluno.uvv.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99830-2233', 'F', '202330202', TRUE, 'Brasil', 'ES', 'Vila Velha', 'Praia da Costa', 'Av. Champagnat', '640', '29100010', 8),
 (23, 'Matheus Gomes', 22, 'matheus.gomes@aluno.uvv.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99740-3344', 'M', '202230303', TRUE, 'Brasil', 'ES', 'Vila Velha', 'Coqueiral de Itaparica', 'Rua Santa Catarina', '190', '29102340', 9),
@@ -85,7 +62,6 @@ INSERT INTO usuario (
 (29, 'Vinicius Ramos', 20, 'vinicius.ramos@aluno.uvv.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99100-9900', 'M', '202330909', TRUE, 'Brasil', 'ES', 'Vila Velha', 'Novo México', 'Rua Sérgio Cardoso', '55', '29104020', 9),
 (30, 'Bianca Azevedo', 22, 'bianca.azevedo@aluno.uvv.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99010-1010', 'F', '202231010', TRUE, 'Brasil', 'ES', 'Vila Velha', 'Itapuã', 'Rua Rio Grande do Sul', '248', '29101560', 7),
 
--- Instituição 4: IFES - Campus Vitória (id_usuario 31 a 40)
 (31, 'Daniel Pratti', 22, 'daniel.pratti@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99931-1122', 'M', '202240101', TRUE, 'Brasil', 'ES', 'Vitória', 'Jucutuquara', 'Rua Barão de Itapemirim', '92', '29040410', 10),
 (32, 'Helena Rezende', 21, 'helena.rezende@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99841-2233', 'F', '202340202', TRUE, 'Brasil', 'ES', 'Vitória', 'Bento Ferreira', 'Rua Chafic Murad', '215', '29050670', 11),
 (33, 'Eduardo Monteiro', 23, 'eduardo.monteiro@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99751-3344', 'M', '202140303', TRUE, 'Brasil', 'ES', 'Cariacica', 'Campo Grande', 'Av. Expedito Garcia', '430', '29146200', 12),
@@ -97,7 +73,6 @@ INSERT INTO usuario (
 (39, 'Igor Barbosa', 24, 'igor.barbosa@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99111-9900', 'M', '202140909', TRUE, 'Brasil', 'ES', 'Vitória', 'Maruípe', 'Av. Maruípe', '980', '29043000', 12),
 (40, 'Yasmin Araújo', 19, 'yasmin.araujo@aluno.ifes.edu.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99021-1010', 'F', '202441010', TRUE, 'Brasil', 'ES', 'Vitória', 'Monte Belo', 'Rua Virgínio Correia', '71', '29053330', 10),
 
--- Instituição 5: UCL - Faculdade do Centro Leste (id_usuario 41 a 50)
 (41, 'Rafael Pratti', 23, 'rafael.pratti@aluno.ucl.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99942-1122', 'M', '202250101', TRUE, 'Brasil', 'ES', 'Serra', 'Jardim Limoeiro', 'Av. Norte Sul', '600', '29164140', 13),
 (42, 'Tárcio Fernandes', 24, 'tarcio.fernandes@aluno.ucl.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99852-2233', 'M', '202150202', TRUE, 'Brasil', 'ES', 'Serra', 'Laranjeiras', 'Av. Central', '1250', '29165130', 14),
 (43, 'Paulo Gustavo', 22, 'paulo.gustavo@aluno.ucl.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99762-3344', 'M', '202250303', TRUE, 'Brasil', 'ES', 'Serra', 'Jacaraípe', 'Av. Abdo Saad', '780', '29175525', 15),
@@ -109,35 +84,26 @@ INSERT INTO usuario (
 (49, 'Murilo Siqueira', 21, 'murilo.siqueira@aluno.ucl.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99122-9900', 'M', '202350909', TRUE, 'Brasil', 'ES', 'Serra', 'Serra Dourada II', 'Av. Jacaraípe', '290', '29171340', 15),
 (50, 'Tainá Rodrigues', 20, 'taina.rodrigues@aluno.ucl.br', '$2y$12$AY4WiqwvweqlqAjtqZgkZOHzJT..FLBRpUjGf.hn9WP/o0hBbEjBS', '(27) 99032-1010', 'F', '202351010', TRUE, 'Brasil', 'ES', 'Serra', 'Novo Horizonte', 'Rua Gaivota', '61', '29163310', 13);
 
--- 4. Carga da tabela motorista (15 motoristas: 3 para cada 10 usuários de cada instituição)
 INSERT INTO motorista (id_motorista, num_cnh, id_usuario) VALUES
--- Instituição 1 (IFES Serra): usuários 1, 2, 3
 (1, '04512398761', 1),
 (2, '04512398762', 2),
 (3, '04512398763', 3),
--- Instituição 2 (UFES Goiabeiras): usuários 11, 12, 13
 (4, '04512398760', 11),
 (5, '04512398765', 12),
 (6, '04512398766', 13),
--- Instituição 3 (UVV): usuários 21, 22, 23
 (7, '04512398767', 21),
 (8, '04512398768', 22),
 (9, '04512398769', 23),
--- Instituição 4 (IFES Vitória): usuários 31, 32, 33
 (10, '04512398770', 31),
 (11, '04512398771', 32),
 (12, '04512398772', 33),
--- Instituição 5 (UCL): usuários 41, 42, 43
 (13, '04512398773', 41),
 (14, '04512398774', 42),
 (15, '04512398775', 43);
 
--- 5. Carga da tabela passageiro (50 passageiros: todos os usuários podem atuar como passageiros - RF11)
 INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
--- Duplo papel inicial (usuários 1 e 21)
 (1, 1),
 (2, 21),
--- Passageiros da Instituição 1 (usuários 4 a 10)
 (3, 4),
 (4, 5),
 (5, 6),
@@ -145,7 +111,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (7, 8),
 (8, 9),
 (9, 10),
--- Passageiros da Instituição 2 (usuários 14 a 20)
 (10, 14),
 (11, 15),
 (12, 16),
@@ -153,7 +118,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (14, 18),
 (15, 19),
 (16, 20),
--- Passageiros da Instituição 3 (usuários 24 a 30)
 (17, 24),
 (18, 25),
 (19, 26),
@@ -161,7 +125,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (21, 28),
 (22, 29),
 (23, 30),
--- Passageiros da Instituição 4 (usuários 34 a 40)
 (24, 34),
 (25, 35),
 (26, 36),
@@ -169,7 +132,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (28, 38),
 (29, 39),
 (30, 40),
--- Passageiros da Instituição 5 (usuários 44 a 50)
 (31, 44),
 (32, 45),
 (33, 46),
@@ -177,7 +139,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (35, 48),
 (36, 49),
 (37, 50),
--- Demais motoristas também habilitados como passageiros (RF11)
 (38, 2),
 (39, 3),
 (40, 11),
@@ -192,7 +153,6 @@ INSERT INTO passageiro (id_passageiro, id_usuario) VALUES
 (49, 42),
 (50, 43);
 
--- 6. Carga da tabela veiculo (18 veículos vinculados aos 15 motoristas)
 INSERT INTO veiculo (id_carro, fabricante, modelo, cor, placa, ano, id_motorista) VALUES
 (1, 'Honda', 'Honda City', 'Branco', 'ABC-1D23', 2021, 1),
 (2, 'Chevrolet', 'Onix', 'Prata', 'DEF-4G56', 2022, 1),
@@ -213,7 +173,6 @@ INSERT INTO veiculo (id_carro, fabricante, modelo, cor, placa, ano, id_motorista
 (17, 'Fiat', 'Cronos', 'Preto', 'GHJ-3T44', 2022, 4),
 (18, 'Toyota', 'Yaris', 'Prata', 'BNM-6P88', 2021, 10);
 
--- 7. Carga da tabela contrato_coletivo (15 contratos coletivos, 1 por motorista)
 INSERT INTO contrato_coletivo (
     id_contrato, vagas_disponiveis, valor_total_estimado, origem, destino, id_motorista
 ) VALUES
@@ -233,7 +192,6 @@ INSERT INTO contrato_coletivo (
 (14, 2, 24.00, 'Laranjeiras', 'UCL - Faculdade do Centro Leste', 14),
 (15, 2, 26.00, 'Jacaraípe', 'UCL - Faculdade do Centro Leste', 15);
 
--- 8. Carga da tabela contrato_individual (30 contratos individuais)
 INSERT INTO contrato_individual (
     id_contrato_individual, data_contratacao, status, valor, id_passageiro, id_contrato
 ) VALUES
@@ -268,7 +226,6 @@ INSERT INTO contrato_individual (
 (29, '2026-02-17', 'Ativo', 6.50, 35, 15),
 (30, '2026-02-17', 'Ativo', 6.50, 36, 15);
 
--- 9. Carga da tabela carona (30 caronas: 20 realizadas e 10 agendadas)
 INSERT INTO carona (id_carona, data, realizado, total_percorrido, id_contrato) VALUES
 (1, '2026-06-08', TRUE, 11.40, 1),
 (2, '2026-06-09', TRUE, 11.50, 1),

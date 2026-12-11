@@ -1,4 +1,3 @@
-{{-- Janela Sobreposta: Criar Rota Fixa (fiel ao img-004.png, pág. 13) --}}
 <div id="modal-criar-rota" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-criar-rota" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
@@ -30,7 +29,6 @@
         <form id="form-criar-rota" method="POST" action="{{ route('caronas.criar') }}">
             @csrf
 
-            {{-- Origem e Destino Agrupados --}}
             <div class="mt-5 divide-y divide-[#eef2ef] rounded-[18px] border border-[#dce3df] bg-white">
                 <div class="flex items-center gap-3 px-4 py-3.5">
                     <svg class="h-5 w-5 shrink-0 text-[#225e43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -69,7 +67,6 @@
                 </div>
             </div>
 
-            {{-- Dias da Rotina (S T Q Q S) --}}
             <div class="mt-5">
                 <p class="text-[13px] font-semibold text-[#1e2b24]">Dias da rotina</p>
                 <div class="mt-2.5 grid grid-cols-5 gap-2">
@@ -81,7 +78,6 @@
                 </div>
             </div>
 
-            {{-- Data da Carona e Vagas Fixas (RN06 máx. 4 vagas) --}}
             <div class="mt-4 grid grid-cols-2 gap-2.5">
                 <div class="flex items-center gap-3 rounded-[16px] border border-[#dce3df] bg-white px-3.5 py-3">
                     <svg class="h-5 w-5 shrink-0 text-[#225e43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -120,7 +116,6 @@
                 </div>
             </div>
 
-            {{-- Valor Total Estimado e Distância (km) --}}
             <div class="mt-3 grid grid-cols-2 gap-2.5">
                 <div class="flex items-center gap-3 rounded-[16px] border border-[#dce3df] bg-white px-3.5 py-3">
                     <div class="min-w-0 flex-1">
@@ -150,7 +145,6 @@
                 </div>
             </div>
 
-            {{-- Rateio por Trajeto (RN02) --}}
             <div class="mt-4 flex items-center justify-between gap-3 rounded-[16px] bg-[#eef5e7] px-4 py-3.5">
                 <div>
                     <p class="text-[9.5px] font-bold tracking-[0.07em] uppercase text-[#5c7863]">RATEIO POR TRAJETO</p>

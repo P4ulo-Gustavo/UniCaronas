@@ -1,4 +1,3 @@
-{{-- Janela Sobreposta: Cadastrar Veículo (fiel ao img-006.png, pág. 15) --}}
 <div id="modal-cadastrar-veiculo" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cadastrar-veiculo" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
@@ -22,7 +21,6 @@
             </button>
         </div>
 
-        {{-- Aviso Âmbar: Validação Obrigatória --}}
         <div class="mt-5 flex items-start gap-3 rounded-[16px] bg-[#fff4e6] px-4 py-3.5">
             <svg class="mt-0.5 h-5 w-5 shrink-0 text-[#8c5820]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3.5v5.2c0 4.6-2.9 8.2-7 9.8-4.1-1.6-7-5.2-7-9.8V6.5L12 3z" />
@@ -45,7 +43,6 @@
         <form id="form-cadastrar-veiculo" method="POST" action="{{ route('veiculos.criar') }}" class="mt-4">
             @csrf
 
-            {{-- Campos Fabricante, Modelo, Cor, Ano e Placa --}}
             <div class="divide-y divide-[#eef2ef] rounded-[18px] border border-[#dce3df] bg-white">
                 <div class="grid grid-cols-2 divide-x divide-[#eef2ef]">
                     <div class="px-4 py-3.5">
@@ -118,7 +115,6 @@
                 </div>
             </div>
 
-            {{-- Upload de CRLV --}}
             <div class="mt-5">
                 <p class="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-[#7a867f]">
                     DOCUMENTOS DO VEÍCULO

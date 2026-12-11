@@ -3,7 +3,6 @@
 @section('title', 'UniCaronas — Cadastro Institucional')
 
 @section('content')
-    {{-- Cabeçalho Mobile/Auth --}}
     <header class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#153f2e] text-[#d7ef8f] shadow-2xs lg:hidden">
@@ -12,7 +11,7 @@
                 </svg>
             </span>
             <div>
-                <p class="uni-eyebrow">ACESSO ACADÊMICO EXCLUSIVO · RF01</p>
+                <p class="uni-eyebrow">ACESSO ACADÊMICO EXCLUSIVO</p>
                 <h1 class="mt-0.5 text-[25px] leading-tight font-bold tracking-[-0.02em] text-[#121d17]">
                     Criar conta
                 </h1>
@@ -25,7 +24,6 @@
         </a>
     </header>
 
-    {{-- Toggle Entrar / Criar conta --}}
     <div class="mt-5">
         <div class="uni-role-toggle" role="tablist" aria-label="Alternar entre login e cadastro">
             <a href="{{ route('login') }}"
@@ -55,18 +53,16 @@
 
     <form id="form-cadastro-institucional" method="POST" action="{{ route('cadastro.salvar') }}" class="mt-5 space-y-4" novalidate>
         @csrf
-        {{-- Alerta Exclusividade Acadêmica (RN01) --}}
         <div class="flex items-start gap-3 rounded-[18px] bg-[#edf5e7] p-4">
             <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#225e43] text-[12px] font-bold text-white">✓</span>
             <div>
-                <p class="text-[13px] font-bold text-[#1f5c42]">Exclusividade Acadêmica (RN01)</p>
+                <p class="text-[13px] font-bold text-[#1f5c42]">Exclusividade Acadêmica</p>
                 <p class="mt-0.5 text-[12px] leading-relaxed text-[#4b6953]">
                     Preencha seus dados acadêmicos e de endereço para validar o vínculo com sua instituição e sincronizar rotas compatíveis.
                 </p>
             </div>
         </div>
 
-        {{-- 1. Dados Pessoais e Credenciais de Acesso (Tabela usuario) --}}
         <section class="uni-card divide-y divide-[#eef2ef] overflow-hidden" aria-label="Dados pessoais e senha">
             <div class="bg-[#f4f7f5] px-4 py-2.5">
                 <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#5c6b63]">1. Identificação e Credenciais</p>
@@ -168,7 +164,6 @@
             </div>
         </section>
 
-        {{-- 2. Vínculo Institucional (Tabelas instituicao e curso) --}}
         <section class="uni-card divide-y divide-[#eef2ef] overflow-hidden" aria-label="Vínculo institucional">
             <div class="bg-[#f4f7f5] px-4 py-2.5">
                 <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#5c6b63]">2. Vínculo com Instituição e Curso</p>
@@ -211,7 +206,6 @@
             </div>
         </section>
 
-        {{-- 3. Endereço Composto (Colunas pais, uf, municipio, bairro, rua, num_residencia, cep) --}}
         <section class="uni-card divide-y divide-[#eef2ef] overflow-hidden" aria-label="Endereço para sincronização de percursos">
             <div class="bg-[#f4f7f5] px-4 py-2.5">
                 <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#5c6b63]">3. Endereço para Match de Rotas</p>
@@ -280,11 +274,10 @@
             </div>
         </section>
 
-        {{-- 4. Especialização de Perfil (Tabelas passageiro, motorista e veiculo) --}}
         <section class="uni-card p-4" aria-label="Perfil de atuação">
             <div class="flex items-center justify-between gap-3">
                 <div>
-                    <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#8b9690]">4. Perfil de Atuação (RF11)</p>
+                    <p class="text-[10.5px] font-bold tracking-wider uppercase text-[#8b9690]">4. Perfil de Atuação</p>
                     <p class="mt-0.5 text-[14px] font-bold text-[#121d17]">Também quero atuar como Condutor</p>
                     <p class="text-[12px] text-[#7a867f]">Todos os usuários iniciam como Passageiro; ative para ofertar caronas.</p>
                 </div>
@@ -293,7 +286,7 @@
 
             <div id="cadastro-campos-condutor" class="mt-4 hidden space-y-3 border-t border-[#eef2ef] pt-4">
                 <div class="rounded-[14px] bg-[#fff4e6] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#8a6236]">
-                    <strong class="text-[#6e4212]">Validação de Condutor (RF02):</strong> informe sua CNH e os dados do veículo para liberar ofertas de rota.
+                    <strong class="text-[#6e4212]">Validação de Condutor:</strong> informe sua CNH e os dados do veículo para liberar ofertas de rota.
                 </div>
 
                 <div>

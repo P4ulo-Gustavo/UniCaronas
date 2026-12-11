@@ -3,7 +3,6 @@
 @section('title', 'UniCaronas — Entrar')
 
 @section('content')
-    {{-- Cabeçalho Mobile/Auth (mesma linguagem visual das páginas principais) --}}
     <header class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#153f2e] text-[#d7ef8f] shadow-2xs lg:hidden">
@@ -12,7 +11,7 @@
                 </svg>
             </span>
             <div>
-                <p class="uni-eyebrow">ACESSO ACADÊMICO · RF01</p>
+                <p class="uni-eyebrow">ACESSO ACADÊMICO</p>
                 <h1 class="mt-0.5 text-[26px] leading-tight font-bold tracking-[-0.02em] text-[#121d17]">
                     Bem-vindo de volta
                 </h1>
@@ -24,7 +23,6 @@
         </span>
     </header>
 
-    {{-- Seletor de Modo de Autenticação: Entrar | Criar conta (mesmo estilo do toggle Passageiro/Condutor) --}}
     <div class="mt-5">
         <div class="uni-role-toggle" role="tablist" aria-label="Alternar entre login e cadastro">
             <a href="{{ route('login') }}"
@@ -42,7 +40,6 @@
         </div>
     </div>
 
-    {{-- Card Destaque Verde Escuro (idêntico ao estilo de card principal do app) --}}
     <section class="uni-hero-driver mt-5 p-5 text-white" aria-label="Segurança institucional">
         <div class="flex items-center gap-3.5">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#d8ef93] text-[#153f2e]">
@@ -53,7 +50,7 @@
             </div>
             <div>
                 <p class="text-[10.5px] font-semibold tracking-[0.085em] uppercase text-white/65">
-                    COMUNIDADE VERIFICADA · RN01
+                    COMUNIDADE VERIFICADA
                 </p>
                 <h2 class="mt-0.5 text-[18px] leading-snug font-bold text-white">
                     Acesse sua conta universitária
@@ -66,7 +63,6 @@
         </p>
     </section>
 
-    {{-- Alertas de Sessão / Erros de Autenticação --}}
     @if(session('status'))
         <div class="mt-4 rounded-[16px] border border-[#cfe3d4] bg-[#edf5e7] px-4 py-3 text-[13px] font-semibold text-[#1f5c42]">
             {{ session('status') }}
@@ -79,7 +75,6 @@
         </div>
     @endif
 
-    {{-- Formulário de Login (atributos da tabela usuario: email_institucional e senha) --}}
     <form id="form-login-institucional" method="POST" action="{{ route('login.autenticar') }}" class="mt-5 space-y-4" novalidate>
         @csrf
         <div class="uni-card divide-y divide-[#eef2ef] overflow-hidden">
@@ -132,7 +127,6 @@
             </div>
         </div>
 
-        {{-- Manter conectado & Esqueci minha senha --}}
         <div class="flex items-center justify-between px-1">
             <label class="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#4a5750]">
                 <input type="checkbox" name="lembrar" checked class="h-4 w-4 rounded accent-[#225e43]" />
@@ -165,7 +159,6 @@
 @endsection
 
 @push('modals')
-    {{-- Modal / Bottom Sheet: Recuperação de Senha --}}
     <div id="modal-recuperar-senha" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-recuperar-senha" aria-hidden="true">
         <div class="uni-sheet">
             <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>

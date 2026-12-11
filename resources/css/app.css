@@ -8,7 +8,6 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-    /* Paleta Oficial Extraída dos Protótipos UniCaronas */
     --color-uni-canvas: #f8faf8;
     --color-uni-surface: #ffffff;
     --color-uni-muted: #f0f4f1;
@@ -68,7 +67,6 @@
     }
 }
 
-/* Componentes visuais fiéis ao protótipo do documento */
 .uni-eyebrow {
     font-size: 0.6875rem;
     line-height: 1rem;
@@ -111,7 +109,6 @@
     pointer-events: none;
 }
 
-/* Segmented Toggle Passageiro / Condutor */
 .uni-role-toggle {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -136,7 +133,6 @@
     box-shadow: 0 1px 4px rgba(18, 29, 23, 0.07);
 }
 
-/* Bottom Sheets (Mobile) e Modais Centralizados (Desktop) */
 .uni-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -195,7 +191,6 @@
     }
 }
 
-/* Chips selecionáveis de Filtro e Dias da Rotina */
 .uni-filter-chip {
     display: inline-flex;
     align-items: center;
@@ -239,7 +234,6 @@
     color: #153f2e;
 }
 
-/* Barra de navegação inferior mobile */
 .uni-bottom-nav {
     position: fixed;
     bottom: 0;
@@ -251,7 +245,6 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Scrollbar sutil */
 .uni-sheet::-webkit-scrollbar {
     width: 5px;
 }

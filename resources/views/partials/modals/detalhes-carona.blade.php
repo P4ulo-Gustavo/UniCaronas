@@ -1,11 +1,10 @@
-{{-- Janela Sobreposta: Detalhes do Condutor e Solicitação de Carona (RF05) --}}
 <div id="modal-detalhes-carona" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-detalhes" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
 
         <div class="mt-4 flex items-start justify-between gap-3">
             <div>
-                <p class="uni-eyebrow">MATCH DE ROTA COMPATÍVEL · RF05</p>
+                <p class="uni-eyebrow">MATCH DE ROTA COMPATÍVEL</p>
                 <h2 id="titulo-modal-detalhes" class="mt-0.5 text-[21px] font-bold tracking-[-0.015em] text-[#121d17]">
                     Solicitar vaga
                 </h2>
@@ -21,7 +20,6 @@
             </button>
         </div>
 
-        {{-- Perfil do Condutor --}}
         <div class="mt-5 flex items-center gap-3.5 rounded-[18px] bg-[#f4f7f5] p-3.5">
             <div id="detalhe-avatar"
                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#d8e8f2] text-[15px] font-bold text-[#24506e]">
@@ -39,7 +37,6 @@
             </div>
         </div>
 
-        {{-- Trajeto e Veículo --}}
         <div class="mt-4 divide-y divide-[#eef2ef] rounded-[18px] border border-[#dce3df] bg-white">
             <div class="p-3.5">
                 <div class="flex items-center justify-between">
@@ -65,7 +62,6 @@
             </div>
         </div>
 
-        {{-- Escolha de Frequência (Semestral ou Momentânea - RF05) --}}
         <div class="mt-4">
             <p class="text-[12.5px] font-semibold text-[#1e2b24]">Frequência do acordo</p>
             <div class="mt-2 grid grid-cols-2 gap-2">
@@ -78,10 +74,9 @@
             </div>
         </div>
 
-        {{-- Rateio justo sem fins lucrativos (RN02) --}}
         <div class="mt-4 flex items-center justify-between rounded-[16px] bg-[#eef5e7] px-4 py-3">
             <div>
-                <p class="text-[9.5px] font-bold tracking-wider uppercase text-[#5c7863]">DIVISÃO DE COMBUSTÍVEL (RN02)</p>
+                <p class="text-[9.5px] font-bold tracking-wider uppercase text-[#5c7863]">DIVISÃO DE COMBUSTÍVEL</p>
                 <p class="text-[11.5px] text-[#5e7865]">Sem fins lucrativos · Calculado por KM</p>
             </div>
             <p id="detalhe-preco" class="text-[17px] font-bold text-[#153f2e]">R$ 6,50</p>

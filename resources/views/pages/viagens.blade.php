@@ -3,7 +3,6 @@
 @section('title', 'UniCaronas — Minhas viagens')
 
 @section('content')
-    {{-- Cabeçalho Superior (fiel à tela Minhas viagens - img-003.png) --}}
     <header class="flex items-start justify-between gap-4">
         <div>
             <p class="uni-eyebrow">SEU HISTÓRICO</p>
@@ -23,7 +22,6 @@
         </button>
     </header>
 
-    {{-- Abas de Filtro: Agendadas (2), Realizadas, Canceladas (RF08) --}}
     <div class="mt-5 flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Categorias de viagens">
         <button type="button"
                 data-trip-tab="agendadas"
@@ -47,11 +45,7 @@
         </button>
     </div>
 
-    {{-- ===================================================================== --}}
-    {{-- PAINEL 1: AGENDADAS + EM ANDAMENTO (img-003.png)                      --}}
-    {{-- ===================================================================== --}}
     <div data-trip-panel="agendadas" class="mt-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-        {{-- Card Principal: Viagem EM ANDAMENTO --}}
         @if($viagemEmAndamento)
             <section class="uni-card overflow-hidden lg:col-span-7" aria-label="Viagem em andamento">
                 <div class="flex items-center justify-between px-[18px] pt-4 pb-3">
@@ -63,7 +57,6 @@
                     </span>
                 </div>
 
-                {{-- Mapa Vetorial Fiel ao Protótipo img-003.png --}}
                 <div class="relative h-[138px] w-full overflow-hidden bg-[#e9eee8]">
                     <svg class="h-full w-full" viewBox="0 0 400 138" preserveAspectRatio="none" aria-hidden="true">
                         <polygon points="0,115 388,5 400,32 0,138" fill="#ffffff" stroke="#dce3dc" stroke-width="1" />
@@ -79,7 +72,6 @@
                     </span>
                 </div>
 
-                {{-- Dados do Motorista --}}
                 <div class="p-[18px]">
                     <div class="flex items-center gap-3.5">
                         <div class="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[14px] text-[14.5px] font-semibold"
@@ -137,14 +129,13 @@
             </section>
         @endif
 
-        {{-- Seção "Minha rotina semanal" --}}
         <section class="mt-6 lg:col-span-5 lg:mt-0" aria-label="Minha rotina semanal">
             <h2 class="text-[16.5px] font-bold text-[#121d17]">Minha rotina semanal</h2>
 
             <div class="mt-3 space-y-3">
                 @forelse($rotinasSemanais as $rotina)
                     <button type="button"
-                            onclick="window.uniToast('Contrato semestral ativo', '{{ $rotina['trajeto'] }} ({{ $rotina['valor_pessoa'] }} / pessoa · Política RN03: cancele até 30 min antes)')"
+                            onclick="window.uniToast('Contrato semestral ativo', '{{ $rotina['trajeto'] }} ({{ $rotina['valor_pessoa'] }} / pessoa · Cancele até 30 min antes)')"
                             class="uni-card flex w-full items-center gap-3.5 px-[18px] py-4 text-left transition hover:border-[#b8d0c1]">
                         <div class="shrink-0 border-r border-[#e6ece8] pr-3.5 text-center">
                             <p class="text-[15.5px] font-bold text-[#121d17]">{{ $rotina['horario'] }}</p>
@@ -169,9 +160,6 @@
         </section>
     </div>
 
-    {{-- ===================================================================== --}}
-    {{-- PAINEL 2: VIAGENS REALIZADAS + AVALIAÇÃO (RF07 & RF08)                --}}
-    {{-- ===================================================================== --}}
     <div data-trip-panel="realizadas" class="mt-4 hidden space-y-3.5">
         @foreach($viagensRealizadas as $viagem)
             <article class="uni-card p-[18px]">
@@ -215,12 +203,9 @@
         @endforeach
     </div>
 
-    {{-- ===================================================================== --}}
-    {{-- PAINEL 3: VIAGENS CANCELADAS + POLÍTICA RN03/RN05                     --}}
-    {{-- ===================================================================== --}}
     <div data-trip-panel="canceladas" class="mt-4 hidden space-y-3.5">
         <div class="rounded-[18px] bg-[#fff4e6] p-4">
-            <p class="text-[13px] font-bold text-[#6e4212]">Política de Cancelamento (RN03 e RN05)</p>
+            <p class="text-[13px] font-bold text-[#6e4212]">Política de Cancelamento</p>
             <p class="mt-1 text-[12px] leading-relaxed text-[#8a6236]">
                 Cancelamentos com menos de 30 minutos de antecedência geram sinalização negativa automática. Caso necessário, envie justificativa documental para análise administrativa.
             </p>
@@ -236,9 +221,9 @@
                 <p class="mt-0.5 text-[12.5px] text-[#6e7b74]">Condutor: {{ $cancelada['motorista'] }}</p>
                 <p class="mt-2.5 rounded-xl bg-[#f4f7f5] p-3 text-[12px] text-[#4a5750]">{{ $cancelada['motivo'] }}</p>
                 <button type="button"
-                        onclick="window.uniToast('Canal de recurso aberto (RN05)', 'Você pode anexar atestado ou comprovante caso tenha sinalização pendente.')"
+                        onclick="window.uniToast('Canal de recurso aberto', 'Você pode anexar atestado ou comprovante caso tenha sinalização pendente.')"
                         class="mt-3 text-[12.5px] font-bold text-[#1f5c42] hover:underline">
-                    Enviar documento de justificativa (RN05) →
+                    Enviar documento de justificativa →
                 </button>
             </article>
         @endforeach

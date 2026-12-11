@@ -1,11 +1,10 @@
-{{-- Janela Sobreposta: Notificações Push (RF09) --}}
 <div id="modal-notificacoes" class="uni-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-notificacoes" aria-hidden="true">
     <div class="uni-sheet">
         <div class="mx-auto h-1 w-10 rounded-full bg-[#d5ddd8]"></div>
 
         <div class="mt-4 flex items-start justify-between gap-3">
             <div>
-                <p class="uni-eyebrow">ALERTAS EM TEMPO REAL · RF09</p>
+                <p class="uni-eyebrow">ALERTAS EM TEMPO REAL</p>
                 <h2 id="titulo-modal-notificacoes" class="mt-0.5 text-[22px] font-bold tracking-[-0.015em] text-[#121d17]">
                     Notificações
                 </h2>
