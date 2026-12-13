@@ -119,7 +119,7 @@ Em seguida, gere a chave criptográfica da aplicação:
 php artisan key:generate
 ```
 
-### 4. Criar o banco de dados e importar os scripts SQL
+### 4. Criar o banco de dados
 
 > **Atenção:** este projeto **não usa `php artisan migrate`** para criar as tabelas de domínio. A estrutura e a carga inicial ficam nos scripts SQL puros em `database/`.
 
@@ -141,30 +141,6 @@ FLUSH PRIVILEGES;
 ```
 
 *(Se preferir usar o usuário `root` localmente, basta criar o banco `unicaronas` e informar `DB_USERNAME=root` e sua senha no `.env`.)*
-
-#### 4.2. Executar o esquema (DDL) e a carga inicial (DML)
-
-No terminal, na raiz do projeto, importe os arquivos **nesta ordem**:
-
-```bash
-mysql -h 127.0.0.1 -u unicaronas -p unicaronas < database/schema_modelo_logico.sql
-mysql -h 127.0.0.1 -u unicaronas -p unicaronas < database/carga_dados_unicaronas.sql
-```
-
-Isso criará as **9 tabelas** do modelo lógico (`instituicao`, `curso`, `usuario`, `motorista`, `passageiro`, `veiculo`, `contrato_coletivo`, `contrato_individual`, `carona`) e populará o banco com **228 registros** distribuídos em 5 instituições de ensino do Espírito Santo.
-
-<details>
-<summary><strong>Precisa zerar e recriar o banco?</strong> (clique para expandir)</summary>
-
-```bash
-mysql -h 127.0.0.1 -u unicaronas -p unicaronas -e "
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS carona, contrato_individual, contrato_coletivo, veiculo, passageiro, motorista, usuario, curso, instituicao;
-SET FOREIGN_KEY_CHECKS = 1;
-"
-mysql -h 127.0.0.1 -u unicaronas -p unicaronas < database/schema_modelo_logico.sql
-mysql -h 127.0.0.1 -u unicaronas -p unicaronas < database/carga_dados_unicaronas.sql
-```
 
 </details>
 
